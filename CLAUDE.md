@@ -1,1 +1,157 @@
 @AGENTS.md
+
+# CLAUDE.md: zachgse-portfolio
+
+## 1. Project Overview
+
+Zach Estrella's personal portfolio. It is a Next.js full-stack app that shows projects, skills, experience, and certifications, and it includes an **AI chatbot** that answers questions about Zach through a RAG-style pipeline.
+
+| Area | Tech |
+|---|---|
+| Framework | **Next.js 16.2** (App Router). See AGENTS.md: APIs differ from older versions |
+| UI | React 19, Tailwind CSS v4, DaisyUI 5, lucide-react, react-icons |
+| Theme | `next-themes` (class strategy, system default) |
+| Data | Supabase (REST via `cachedFetch` on the server, `@supabase/ssr` client + SWR on the client) |
+| AI | Google Gemini (`@google/genai`): embeddings + chat with a JSON response schema |
+| Forms / UX | react-hook-form, react-countup, react-simple-typewriter, react-fast-marquee, react-loader-spinner |
+| Tooling | TypeScript (strict), ESLint 9 (`next/core-web-vitals` + `typescript`) |
+
+### Commands
+```bash
+npm install         # install deps
+npm run dev         # dev server
+npm run lint        # ESLint
+npx tsc --noEmit    # type check
+npm run build       # production build
+npm run start       # serve production build
+```
+No test runner is configured yet (see §6 Roadmap).
+
+### Environment (`.env`; see `.env.example`)
+`GOOGLE_GEMINI_API_KEY`, `GOOGLE_EMBEDDING_MODEL`, `GOOGLE_LLM_MODEL` (server-only), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+
+### How the chatbot works (RAG)
+1. `components/features/Chatbot.tsx` POSTs the user's message to `/api/google`.
+2. `app/api/google/route.ts` embeds the message with Gemini.
+3. `utils/chat.ts` → `generateAugmentedRetrieval()` routes the query by keyword (`project` / `experience` / `license` / `general`), filters the chunks in `data.json` (which hold precomputed embeddings), ranks them by **cosine similarity**, and builds the prompt context.
+4. The Gemini chat model answers with a system prompt that ignores chunks scoring below 0.5, and returns `{ message }` JSON.
+
+### Data model (Supabase tables)
+- `projects`: `ProjectType` (name, slug, tags, description, images, preview/github URLs, `is_active`, `developed_at`)
+- `certifications`: `CertificationType` (title, issuer, url, icon, image, `is_active`, `achieved_at`)
+- Images come from Supabase Storage (`.../storage/v1/object/public/assets/**`, allow-listed in `next.config.ts`).
+
+## 2. File Structure
+
+```
+zachgse-portfolio/
+├── app/                          # Next.js App Router
+│   ├── layout.tsx                # Root layout: Sidebar (desktop), Navbar (mobile), Chatbot, Providers
+│   ├── providers.tsx             # next-themes ThemeProvider (client)
+│   ├── globals.css               # Tailwind v4 + DaisyUI
+│   ├── page.tsx                  # Home: Banner, CareerStats, Skills, Expertise, Contact
+│   ├── about/page.tsx            # About: Me, Description, Certificate, Education, Work
+│   ├── achievement/page.tsx      # Certifications list (SWR, paginated)
+│   ├── project/page.tsx          # All projects
+│   ├── project/[slug]/page.tsx   # Single project (generateMetadata, cachedFetch)
+│   ├── project/[slug]/loading.tsx
+│   ├── toggled/page.tsx          # Mobile sidebar view (redirects to / on desktop)
+│   └── api/google/route.ts       # POST: Gemini embeddings + RAG chat endpoint
+├── components/
+│   ├── features/                 # Section-specific components
+│   │   ├── About/                # Certificate, Description, Education, Me, Work
+│   │   ├── Achievement/          # AchievementContent
+│   │   ├── Home/                 # Banner, CareerStats, Expertise, Skills
+│   │   ├── Project/              # ProjectContent, ProjectSingleContent
+│   │   ├── Chatbot.tsx  Contact.tsx  Navbar.tsx  Sidebar.tsx
+│   ├── reusable/                 # Button, Card, Error, Icon
+│   └── skeleton/                 # Suspense fallbacks (About, Achievement, Career, ProjectAll, ProjectSingle)
+├── supabase/
+│   ├── client.ts                 # Browser client (createBrowserClient)
+│   ├── server.ts                 # Server client (cookies)
+│   └── custom.ts                 # cachedFetch(): REST fetch with revalidate: 60
+├── utils/
+│   ├── chat.ts                   # RAG: keyword router, cosine similarity, context builder
+│   ├── helper.ts                 # formatDate, formatMessage
+│   └── types.ts                  # ProjectType, CertificationType, Chat
+├── public/assets/{img,pdf}/      # Static images and resume PDF
+├── data.json                     # RAG knowledge base: { type, text, embeddings[] }
+├── rag-data.json                 # Raw RAG source text (draft)
+├── notes.txt                     # Personal scratch notes
+├── .claude/agents/               # Subagent definitions (coding-agent, testing-agent)
+├── next.config.ts  eslint.config.mjs  postcss.config.mjs  tsconfig.json
+└── AGENTS.md  CLAUDE.md  README.md  .env.example
+```
+
+## 3. AI Instructions (all agents)
+
+- **Read the Next.js docs first.** This is Next.js 16. Check `node_modules/next/dist/docs/` before using any Next API, and follow deprecation notices. Route `params` are a `Promise`.
+- **Conventions:**
+  - Path alias `@/*` points to the repo root.
+  - Server Components are the default; add `"use client"` only when it is needed.
+  - Async server data goes inside `<Suspense>` with a `components/skeleton/*` fallback.
+  - Page titles follow `Zach Estrella | <Section>`.
+  - Every UI change supports dark mode (`dark:` classes).
+  - Shared types go in `utils/types.ts`; helpers go in `utils/helper.ts`.
+- **Security:** never read, print, or commit `.env`. Gemini keys stay server-side (`app/api/**`). Never call the real Gemini or Supabase APIs from tests.
+- **Version control:** only the orchestrator (the main Claude session) runs git write commands, and only when the user asks. Commit messages are short and imperative ("Add …", "Update …").
+- **Scope:** make the requested change and nothing else. Report problems you notice instead of fixing them silently.
+- **Known caveat:** `Chatbot.tsx` (a client component) imports `utils/chat.ts`, which imports `data.json` with its embeddings. That can bloat the client bundle. Check this before you change either file.
+
+## 4. Agents
+
+Definitions live in `.claude/agents/`. The **main Claude session is the orchestrator**.
+
+| Agent | File | Owns (may write) | Never writes |
+|---|---|---|---|
+| **orchestrator** (main session) | n/a | `CLAUDE.md`, `AGENTS.md`, `README.md`, `.claude/**`, git operations | Does not implement large features directly while agents are working |
+| **coding-agent** | `.claude/agents/coding-agent.md` | Production code: `app/`, `components/`, `utils/`, `supabase/`, configs, `data.json`, `rag-data.json`, `.env.example` (names only) | Test files, `.env` |
+| **testing-agent** | `.claude/agents/testing-agent.md` | Test files (`*.test.*`, `*.spec.*`, `tests/`, `__tests__/`, `e2e/`) and test configs | Production source. It reports bugs instead of fixing them |
+
+Both agents may **read** any file. Each one ends its turn with a structured report (see its definition).
+
+## 5. Distribution (Orchestration Protocol)
+
+**Core rule: no two agents ever edit the same file at the same time.**
+
+### 5.1 File locks
+Before dispatching, the orchestrator writes a lock table, shown to the user, for the current batch:
+
+```
+| File                               | Locked by     | Task  |
+|------------------------------------|---------------|-------|
+| components/features/Chatbot.tsx    | coding-agent  | T1    |
+| utils/chat.test.ts                 | testing-agent | T2    |
+```
+- Each task prompt lists its **owned files** explicitly. Agents edit only those.
+- A file is in exactly one task's list at a time. Locks are released when that agent's report comes back.
+- An agent that needs a file it does not own stops and asks. The orchestrator re-plans; it never grants a file that is already locked.
+- `package.json` / `package-lock.json` (dependency installs) and `utils/types.ts` (shared types) are **hot files**. Only one task per batch may hold them, and installs run sequentially.
+
+### 5.2 Workflow
+1. **Plan:** break the user request into tasks and assign files to each.
+2. **Dispatch coding:** send coding-agent its tasks. Several coding tasks may run in parallel **only if their file sets do not overlap**.
+3. **Verify:** once the coding locks are released, send testing-agent the changed files and coding-agent's notes. Testing may run in parallel with coding only on disjoint files (for example, writing tests for `utils/helper.ts` while coding-agent edits `components/`).
+4. **Fix loop:** if testing-agent returns FAIL, send the issues to coding-agent with the same file locks, then verify again. Stop after 3 loops and escalate to the user.
+5. **Wrap up:** the orchestrator summarizes the files changed and the check results, and commits only if the user asked.
+
+### 5.3 Parallelism rules
+| Situation | Allowed? |
+|---|---|
+| coding-agent A on `components/Home/*`, coding-agent B on `app/api/*` | ✅ disjoint |
+| coding-agent on `utils/chat.ts` while testing-agent writes `utils/chat.test.ts` | ⚠️ only after the coding task finishes (tests depend on the final code) |
+| Any two agents on the same path | ❌ never |
+| Two tasks installing dependencies at once | ❌ never (lockfile) |
+| testing-agent running `npm run build` while coding-agent is still editing | ❌ wait: the results would be stale |
+
+## 6. Roadmap: MCP Server
+
+Planned: expose this project's capabilities through an **MCP server** so agents can work with it through tools instead of raw file access. Candidate tools:
+- `get_projects` / `get_certifications`: read Supabase content
+- `query_portfolio`: run the RAG pipeline (`generateAugmentedRetrieval` + Gemini)
+- `regenerate_embeddings`: rebuild `data.json` from `rag-data.json`
+- `run_checks`: lint / tsc / build / tests for testing-agent
+
+When it is built, register it in `.mcp.json`, add its tools to the `tools:` list of the relevant agents, and extend the lock table to cover any files the MCP tools write (for example `data.json`).
+
+Also planned: add a test runner (Vitest for `utils/`, optionally Playwright for E2E). testing-agent sets it up after the orchestrator approves it (the work holds the `package.json` lock).
