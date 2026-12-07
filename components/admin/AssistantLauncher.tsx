@@ -19,7 +19,7 @@ const AssistantLauncher = () => {
     }, [isOpen])
 
     return (
-        <div className="fixed bottom-8 right-4 z-50">
+        <div className="fixed bottom-24 lg:bottom-8 right-4 z-50">
             <div
                 id="assistant-panel"
                 role="dialog"

@@ -65,7 +65,7 @@ zachgse-portfolio/
 │   ├── providers.tsx             # next-themes ThemeProvider (client)
 │   ├── globals.css               # Tailwind v4 + DaisyUI
 │   ├── (site)/                   # Public site (route group; URLs have no "(site)")
-│   │   ├── layout.tsx            # Renders SiteShell: Sidebar (desktop), Navbar (mobile; its menu button shows the Sidebar in place), Chatbot
+│   │   ├── layout.tsx            # Renders SiteShell (site links + Chatbot) on the shared AppShell: Sidebar (desktop), Navbar (mobile; its menu button shows the Sidebar in place)
 │   │   ├── page.tsx              # Home: Banner, CareerStats, Skills, Expertise, Contact
 │   │   ├── about/page.tsx        # About: Me, Description, Certificate, Education, Work
 │   │   ├── achievement/page.tsx  # Certifications list (server-rendered, ?page=N pagination)
@@ -73,7 +73,7 @@ zachgse-portfolio/
 │   │   └── project/[slug]/       # Single project (page.tsx, loading.tsx)
 │   ├── admin/                    # Admin area (noindex, no public chrome)
 │   │   ├── layout.tsx            # Admin metadata (title template, robots noindex)
-│   │   ├── (dashboard)/          # requireAdmin layout + nav: dashboard, projects/, certifications/ (list pages only; create/edit open in a modal), upload/; floating AI assistant button
+│   │   ├── (dashboard)/          # requireAdmin layout rendering AdminShell (same AppShell as the site; menu: Dashboard, Projects, Certifications): dashboard, projects/, certifications/ (list pages only; create/edit open in a modal), upload/; floating AI assistant button
 │   │   ├── actions.ts            # logout server action
 │   │   └── login/                # Login page, LoginForm (client), login server action
 │   └── api/
@@ -89,14 +89,14 @@ zachgse-portfolio/
 │   └── mcp/server.ts             # Registers the admin-tools registry as MCP tools
 ├── components/
 │   ├── ui/                       # shadcn/ui components (button, dropdown-menu, dialog, chart, table, input); add more with `npx shadcn@latest add <name>`
-│   ├── admin/                    # Admin UI: AdminNav, AssistantLauncher, AssistantChat, ProjectForm, CertificationForm, ImageUploader, ThemeToggle; DataTable (TanStack Table v8, shadcn pattern) + ProjectsTable/CertificationsTable + RowActions dropdown; FormModal (reusable create/edit dialog)
+│   ├── admin/                    # Admin UI: AdminShell (admin links, email + logout footer), AssistantLauncher, AssistantChat, ProjectForm, CertificationForm, ImageUploader; DataTable (TanStack Table v8, shadcn pattern) + ProjectsTable/CertificationsTable + RowActions dropdown; FormModal (reusable create/edit dialog)
 │   ├── features/                 # Section-specific components
 │   │   ├── About/                # Certificate, Description, Education, Me, Work
 │   │   ├── Achievement/          # AchievementContent
 │   │   ├── Home/                 # Banner, CareerStats (server) + CareerStatsView (client), Expertise, Skills
 │   │   ├── Project/              # ProjectContent, ProjectSingleContent
-│   │   ├── Chatbot.tsx  Contact.tsx  Navbar.tsx  Sidebar.tsx  SiteShell.tsx
-│   ├── reusable/                 # Button, Card, Error, Icon
+│   │   ├── Chatbot.tsx  Contact.tsx  SiteShell.tsx
+│   ├── reusable/                 # Button, Card, Error, Icon; AppShell + Sidebar + Navbar (shared site/admin layout, driven by a NavItem[] list)
 │   └── skeleton/                 # Suspense fallbacks (About, Achievement, Career, ProjectAll, ProjectSingle)
 ├── db/                           # Owned by database-agent (Drizzle ORM)
 │   ├── schema.ts                 # Drizzle table definitions (source of truth for the data model)
