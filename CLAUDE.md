@@ -24,8 +24,10 @@ npm run lint        # ESLint
 npx tsc --noEmit    # type check
 npm run build       # production build
 npm run start       # serve production build
+npm test            # Vitest unit tests (run from PowerShell; see §6)
+npm run db:generate # drizzle-kit: generate a migration from db/schema.ts
+npm run db:migrate  # drizzle-kit: apply migrations (live DB: only with user approval)
 ```
-No test runner is configured yet (see §6 Roadmap).
 
 ### Environment (`.env`; see `.env.example`)
 `GOOGLE_GEMINI_API_KEY`, `GOOGLE_EMBEDDING_MODEL`, `GOOGLE_LLM_MODEL` (server-only), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and the server-only `DATABASE_URL` (Postgres connection for Drizzle), `ADMIN_EMAIL` and `ADMIN_API_TOKEN` (admin/API/MCP auth).
@@ -165,14 +167,13 @@ Before dispatching, the orchestrator writes a lock table, shown to the user, for
 | Two tasks installing dependencies at once | ❌ never (lockfile) |
 | testing-agent running `npm run build` while coding-agent is still editing | ❌ wait: the results would be stale |
 
-## 6. Roadmap: MCP Server
+## 6. MCP Server and Roadmap
 
-Planned: expose this project's capabilities through an **MCP server** so agents can work with it through tools instead of raw file access. Candidate tools:
-- `get_projects` / `get_certifications`: read Supabase content
+**Built:** `/api/mcp` (`app/api/mcp/route.ts` + `lib/mcp/server.ts`; see `lib/mcp/README.md`), stateless Streamable HTTP, Bearer `ADMIN_API_TOKEN` only. Registered in `.mcp.json` (the token is read from the shell environment, not `.env`). Tools: `list_projects`, `get_project`, `create_project`, `update_project`, `set_project_active`, and the same five for certifications. They write to the live database through `db/queries`, so agents call write tools only when the user asks.
+
+**Planned tools:**
 - `query_portfolio`: run the RAG pipeline (`generateAugmentedRetrieval` + Gemini)
-- `regenerate_embeddings`: rebuild `data.json` from `rag-data.json`
+- `regenerate_embeddings`: rebuild `data.json` from `rag-data.json` (extend the lock table to cover `data.json` when it exists)
 - `run_checks`: lint / tsc / build / tests for testing-agent
 
-When it is built, register it in `.mcp.json`, add its tools to the `tools:` list of the relevant agents (`get_projects` / `get_certifications` go to database-agent), and extend the lock table to cover any files the MCP tools write (for example `data.json`).
-
-Also planned: add a test runner (Vitest for `utils/`, optionally Playwright for E2E). testing-agent sets it up after the orchestrator approves it (the work holds the `package.json` lock).
+**Tests:** Vitest unit tests live in `tests/unit/` (`npm test`). Run them from PowerShell or a `C:\` working directory: under Git Bash's `/c/...` path vitest loads twice and every suite fails. Still planned: Playwright E2E for the authenticated admin flows, and component tests.

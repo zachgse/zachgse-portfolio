@@ -77,8 +77,14 @@ export async function proxy(request: NextRequest) {
         return redirect
     }
 
-    if (!data.user && !isLogin) return redirectTo("/admin/login")
-    if (data.user && isLogin) return redirectTo("/admin")
+    // Same comparison as isAdminEmail() in lib/auth.ts (inlined: that module imports server-only).
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase()
+    const userEmail = data.user?.email?.trim().toLowerCase()
+    const isAdmin = !!adminEmail && !!userEmail && userEmail === adminEmail
+
+    // Non-admin sessions must not be bounced to /admin, or requireAdmin() would loop them back here.
+    if (!isAdmin && !isLogin) return redirectTo("/admin/login")
+    if (isAdmin && isLogin) return redirectTo("/admin")
 
     return response
 }
