@@ -30,7 +30,7 @@ npm run db:migrate  # drizzle-kit: apply migrations (live DB: only with user app
 ```
 
 ### Environment (`.env`; see `.env.example`)
-`GOOGLE_GEMINI_API_KEY`, `GOOGLE_EMBEDDING_MODEL`, `GOOGLE_LLM_MODEL` (server-only), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and the server-only `DATABASE_URL` (Postgres connection for Drizzle), `ADMIN_EMAIL` and `ADMIN_API_TOKEN` (admin/API/MCP auth).
+`GOOGLE_GEMINI_API_KEY`, `GOOGLE_EMBEDDING_MODEL`, `GOOGLE_LLM_MODEL` (server-only), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`, and the server-only `DATABASE_URL` (Postgres connection for Drizzle), `ADMIN_EMAIL` and `ADMIN_API_TOKEN` (admin/API/MCP auth).
 
 ### How the chatbot works (RAG)
 1. `components/features/Chatbot.tsx` POSTs the user's message to `/api/google`.
