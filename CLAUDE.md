@@ -39,7 +39,7 @@ npm run db:migrate  # drizzle-kit: apply migrations (live DB: only with user app
 4. The Gemini chat model answers with a system prompt that ignores chunks scoring below 0.5, and returns `{ message }` JSON.
 
 ### How the admin assistant works (floating button on every admin dashboard page)
-1. `components/admin/AssistantLauncher.tsx` (mounted in the `(dashboard)` layout, bottom-right like the public Chatbot) opens a popup with `components/admin/AssistantChat.tsx` (client), which POSTs `{ history, message }` or `{ history, decision: "approve" | "reject" }` to `/api/admin/assistant`. The server is stateless: the client keeps the Gemini `Content[]` history and sends it every turn.
+1. `components/admin/AssistantChat.tsx` (client, mounted by `AdminShell`) renders the same floating chat UI as the public Chatbot (`components/reusable/Chat.tsx`) and POSTs `{ history, message }` or `{ history, decision: "approve" | "reject" }` to `/api/admin/assistant`. The server is stateless: the client keeps the Gemini `Content[]` history and sends it every turn.
 2. `app/api/admin/assistant/route.ts` accepts the admin **session only** (`getAdmin()`; the Bearer token is ignored) and requires a same-origin request.
 3. `lib/assistant.ts` → `runAssistant()` runs a manual Gemini function-calling loop (automatic function calling disabled, at most 6 iterations) over the tools in `lib/admin-tools.ts`, which call `db/queries` directly.
 4. **Read** tools run automatically. The first **write** tool stops the loop and returns `status: "confirm"`. It runs only after the admin clicks Confirm, and its args are re-validated with zod first.
@@ -89,14 +89,14 @@ zachgse-portfolio/
 │   └── mcp/server.ts             # Registers the admin-tools registry as MCP tools
 ├── components/
 │   ├── ui/                       # shadcn/ui components (button, dropdown-menu, dialog, chart, table, input); add more with `npx shadcn@latest add <name>`
-│   ├── admin/                    # Admin UI: AdminShell (admin links, email + logout footer), AssistantLauncher, AssistantChat, ProjectForm, CertificationForm, ImageUploader; DataTable (TanStack Table v8, shadcn pattern) + ProjectsTable/CertificationsTable + RowActions dropdown; FormModal (reusable create/edit dialog)
+│   ├── admin/                    # Admin UI: AdminShell (admin links, email + logout footer), AssistantChat (floating assistant), ProjectForm, CertificationForm, ImageUploader; DataTable (TanStack Table v8, shadcn pattern) + ProjectsTable/CertificationsTable + RowActions dropdown; FormModal (reusable create/edit dialog)
 │   ├── features/                 # Section-specific components
 │   │   ├── About/                # Certificate, Description, Education, Me, Work
 │   │   ├── Achievement/          # AchievementContent
 │   │   ├── Home/                 # Banner, CareerStats (server) + CareerStatsView (client), Expertise, Skills
 │   │   ├── Project/              # ProjectContent, ProjectSingleContent
 │   │   ├── Chatbot.tsx  Contact.tsx  SiteShell.tsx
-│   ├── reusable/                 # Button, Card, Error, Icon; AppShell + Sidebar + Navbar (shared site/admin layout, driven by a NavItem[] list)
+│   ├── reusable/                 # Button, Card, Error, Icon; Chat (shared chat UI for Chatbot + admin assistant: ChatWidget, ChatMessages, ChatBubble, ChatTyping, ChatInput); AppShell + Sidebar + Navbar (shared site/admin layout, driven by a NavItem[] list)
 │   └── skeleton/                 # Suspense fallbacks (About, Achievement, Career, ProjectAll, ProjectSingle)
 ├── db/                           # Owned by database-agent (Drizzle ORM)
 │   ├── schema.ts                 # Drizzle table definitions (source of truth for the data model)

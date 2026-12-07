@@ -1,10 +1,12 @@
 "use client"
 
-import { useEffect, useId, useRef, useState } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { Bot, RotateCcw } from "lucide-react"
 import type { Content } from "@google/genai"
 import type { ActionResult, AssistantResult, PendingAction } from "@/lib/assistant"
-import { FormAlert, textareaClass } from "@/components/admin/ui"
+import { FormAlert } from "@/components/admin/ui"
+import { ChatBubble, ChatInput, ChatMessages, ChatTyping, ChatWidget } from "@/components/reusable/Chat"
 
 type Item =
     | { kind: "user"; text: string }
@@ -36,6 +38,8 @@ const statusText: Record<ActionResult["status"], string> = {
     declined: "Cancelled",
 }
 
+// Floating admin assistant, built on the same chat UI as the public Chatbot.
+// The panel stays mounted while closed, so the conversation survives toggling and admin navigation.
 const AssistantChat = () => {
     const router = useRouter()
     const [items, setItems] = useState<Item[]>([])
@@ -44,12 +48,6 @@ const AssistantChat = () => {
     const [input, setInput] = useState("")
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
-    const endRef = useRef<HTMLDivElement>(null)
-    const inputId = useId()
-
-    useEffect(() => {
-        endRef.current?.scrollIntoView({ block: "end" })
-    }, [items, pending, loading])
 
     const send = async (body: { message: string } | { decision: "approve" | "reject" }) => {
         setLoading(true)
@@ -112,17 +110,42 @@ const AssistantChat = () => {
     const locked = loading || pending !== null
 
     return (
-        <section className="flex flex-col gap-3">
-            <div className="flex h-[min(50vh,22rem)] flex-col gap-3 overflow-y-auto pr-1" aria-live="polite">
-                {items.length === 0 && !loading && (
-                    <div className="flex flex-col gap-3 text-sm text-gray-600 dark:text-gray-400">
-                        <p>Ask me to look up or change projects and certifications. Changes need your confirmation first.</p>
+        <ChatWidget
+            label="AI assistant"
+            icon={<Bot />}
+            footer="AI-powered admin assistant with Google Gemini"
+            actions={
+                <button
+                    type="button"
+                    aria-label="New chat"
+                    title="New chat"
+                    className="cursor-pointer text-black disabled:cursor-not-allowed disabled:opacity-40 dark:text-white"
+                    disabled={loading || items.length === 0}
+                    onClick={reset}
+                >
+                    <RotateCcw size={16} />
+                </button>
+            }
+        >
+            <form
+                className="flex min-h-0 flex-1 flex-col gap-2"
+                onSubmit={(e) => {
+                    e.preventDefault()
+                    void submit(input)
+                }}
+            >
+                <ChatMessages>
+                    <ChatBubble role="model">
+                        Ask me to look up or change your projects and certifications. Changes need your confirmation first.
+                    </ChatBubble>
+
+                    {items.length === 0 && !loading && (
                         <div className="flex flex-wrap gap-2">
                             {EXAMPLES.map((example) => (
                                 <button
                                     key={example}
                                     type="button"
-                                    className="btn btn-xs btn-outline text-gray-800 dark:text-gray-200"
+                                    className="cursor-pointer rounded-lg border border-gray-300 px-2 py-1 text-xs hover:bg-gray-100 disabled:opacity-60 dark:hover:bg-[#313131]"
                                     disabled={locked}
                                     onClick={() => void submit(example)}
                                 >
@@ -130,119 +153,78 @@ const AssistantChat = () => {
                                 </button>
                             ))}
                         </div>
-                    </div>
-                )}
+                    )}
 
-                {items.map((item, i) => {
-                    if (item.kind === "action") {
-                        const { result } = item
-                        const tone =
-                            result.status === "done" ? "badge-success" : result.status === "failed" ? "badge-error" : "badge-ghost"
-                        return (
-                            <div key={i} className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
-                                <span className={`badge badge-sm ${tone}`}>{statusText[result.status]}</span>
-                                <span>
-                                    {result.title}
-                                    {result.error ? `: ${result.error}` : ""}
-                                </span>
-                            </div>
-                        )
-                    }
-                    const mine = item.kind === "user"
-                    return (
-                        <div key={i} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-                            <div
-                                className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm ${
-                                    mine
-                                        ? "bg-neutral text-neutral-content"
-                                        : "bg-gray-100 text-gray-900 dark:bg-[#313131] dark:text-gray-100"
-                                }`}
-                            >
-                                {item.text}
-                            </div>
-                        </div>
-                    )
-                })}
-
-                {pending && (
-                    <div className="rounded-xl border border-gray-300 p-3 text-sm dark:border-gray-600">
-                        <p className="font-medium text-gray-900 dark:text-gray-100">Confirm: {pending.title}</p>
-                        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-gray-700 dark:text-gray-300">
-                            {Object.entries(pending.args).map(([key, value]) => (
-                                <div key={key} className="contents">
-                                    <dt className="font-medium capitalize">{label(key)}</dt>
-                                    <dd className="break-words">{formatValue(value)}</dd>
+                    {items.map((item, i) => {
+                        if (item.kind === "action") {
+                            const { result } = item
+                            const tone =
+                                result.status === "done" ? "badge-success" : result.status === "failed" ? "badge-error" : "badge-ghost"
+                            return (
+                                <div key={i} className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+                                    <span className={`badge badge-sm ${tone}`}>{statusText[result.status]}</span>
+                                    <span>
+                                        {result.title}
+                                        {result.error ? `: ${result.error}` : ""}
+                                    </span>
                                 </div>
-                            ))}
-                        </dl>
-                        <div className="mt-3 flex gap-2">
-                            <button type="button" className="btn btn-neutral btn-sm" disabled={loading} onClick={() => decide("approve")}>
-                                Confirm
-                            </button>
-                            <button
-                                type="button"
-                                className="btn btn-outline btn-sm text-gray-800 dark:text-gray-200"
-                                disabled={loading}
-                                onClick={() => decide("reject")}
-                            >
-                                Cancel
-                            </button>
+                            )
+                        }
+                        return (
+                            <ChatBubble key={i} role={item.kind === "user" ? "user" : "model"}>
+                                {item.text}
+                            </ChatBubble>
+                        )
+                    })}
+
+                    {pending && (
+                        <div className="rounded-lg border border-gray-300 p-2 text-xs">
+                            <p className="font-medium">Confirm: {pending.title}</p>
+                            <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-gray-700 dark:text-gray-300">
+                                {Object.entries(pending.args).map(([key, value]) => (
+                                    <div key={key} className="contents">
+                                        <dt className="font-medium capitalize">{label(key)}</dt>
+                                        <dd className="break-words">{formatValue(value)}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                            <div className="mt-3 flex gap-2">
+                                <button
+                                    type="button"
+                                    className="btn btn-info btn-xs text-white"
+                                    disabled={loading}
+                                    onClick={() => decide("approve")}
+                                >
+                                    Confirm
+                                </button>
+                                <button
+                                    type="button"
+                                    className="btn btn-outline btn-xs text-gray-800 dark:text-gray-200"
+                                    disabled={loading}
+                                    onClick={() => decide("reject")}
+                                >
+                                    Cancel
+                                </button>
+                            </div>
                         </div>
-                    </div>
-                )}
+                    )}
 
-                {loading && (
-                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                        <span className="loading loading-dots loading-sm" aria-hidden="true" />
-                        <span>Thinking...</span>
-                    </div>
-                )}
-                <div ref={endRef} />
-            </div>
+                    {loading && <ChatTyping />}
+                </ChatMessages>
 
-            <FormAlert message={error} />
+                <FormAlert message={error} />
 
-            <form
-                className="flex flex-col gap-2"
-                onSubmit={(e) => {
-                    e.preventDefault()
-                    void submit(input)
-                }}
-            >
-                <label htmlFor={inputId} className="sr-only">
-                    Message
-                </label>
-                <textarea
-                    id={inputId}
-                    className={`${textareaClass} min-h-12 flex-1`}
-                    rows={2}
+                <ChatInput
+                    aria-label="Message"
                     maxLength={4000}
                     value={input}
                     disabled={locked}
                     placeholder={pending ? "Confirm or cancel the action above first" : "Ask the assistant..."}
                     onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={(e) => {
-                        if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                            e.preventDefault()
-                            void submit(input)
-                        }
-                    }}
+                    sendDisabled={locked || input.trim() === ""}
                 />
-                <div className="flex gap-2">
-                    <button type="submit" className="btn btn-neutral btn-sm sm:btn-md" disabled={locked || input.trim() === ""}>
-                        Send
-                    </button>
-                    <button
-                        type="button"
-                        className="btn btn-ghost btn-sm text-gray-800 dark:text-gray-200 sm:btn-md"
-                        disabled={loading || items.length === 0}
-                        onClick={reset}
-                    >
-                        New chat
-                    </button>
-                </div>
             </form>
-        </section>
+        </ChatWidget>
     )
 }
 

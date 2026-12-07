@@ -3,7 +3,7 @@
 import { Award, Folder, LayoutDashboard } from "lucide-react"
 import AppShell from "@/components/reusable/AppShell"
 import type { NavItem } from "@/components/reusable/Sidebar"
-import AssistantLauncher from "@/components/admin/AssistantLauncher"
+import AssistantChat from "@/components/admin/AssistantChat"
 
 const links: NavItem[] = [
     { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -25,13 +25,13 @@ const AdminShell = ({ email, logout, children }: AdminShellProps) => (
             <div className="flex w-full flex-col items-center gap-2">
                 <p className="max-w-full truncate text-xs text-gray-500 dark:text-gray-400">{email}</p>
                 <form action={logout} className="w-full">
-                    <button type="submit" className="btn btn-neutral btn-sm w-full">
+                    <button type="submit" className="btn btn-error btn-sm w-full text-white">
                         Log out
                     </button>
                 </form>
             </div>
         }
-        floating={<AssistantLauncher />}
+        floating={<AssistantChat />}
     >
         {children}
     </AppShell>
