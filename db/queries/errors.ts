@@ -1,0 +1,138 @@
+import "server-only";
+import { z } from "zod";
+import { revalidateTag } from "next/cache";
+
+/*
+ * Typed errors thrown by the data access layer. Suggested HTTP mapping:
+ *   ValidationError -> 400 (body: fieldErrors / formErrors)
+ *   NotFoundError   -> 404
+ *   ConflictError   -> 409
+ *   DatabaseError   -> 500 (generic message, details are logged server-side)
+ */
+
+export class ValidationError extends Error {
+    readonly fieldErrors: Record<string, string[]>;
+    readonly formErrors: string[];
+    readonly issues: z.core.$ZodIssue[];
+
+    constructor(error: z.ZodError, message = "Validation failed") {
+        super(message);
+        this.name = "ValidationError";
+        const flat = z.flattenError(error);
+        this.fieldErrors = flat.fieldErrors as Record<string, string[]>;
+        this.formErrors = flat.formErrors;
+        this.issues = error.issues;
+    }
+}
+
+export class NotFoundError extends Error {
+    constructor(entity: string) {
+        super(`${entity} not found`);
+        this.name = "NotFoundError";
+    }
+}
+
+export class ConflictError extends Error {
+    readonly field?: string;
+
+    constructor(message: string, field?: string) {
+        super(message);
+        this.name = "ConflictError";
+        this.field = field;
+    }
+}
+
+export class DatabaseError extends Error {
+    constructor(message = "Database error") {
+        super(message);
+        this.name = "DatabaseError";
+    }
+}
+
+/** Parse with a Zod schema or throw ValidationError. */
+export function parseOrThrow<S extends z.ZodType>(schema: S, input: unknown): z.output<S> {
+    const result = schema.safeParse(input);
+    if (!result.success) throw new ValidationError(result.error);
+    return result.data;
+}
+
+type PgErrorShape = { code?: string; constraint_name?: string; constraint?: string };
+
+function findPgError(err: unknown): PgErrorShape | null {
+    // Drizzle wraps driver errors in `cause`; walk a few levels.
+    let cur: unknown = err;
+    for (let i = 0; i < 4 && cur && typeof cur === "object"; i++) {
+        if (typeof (cur as PgErrorShape).code === "string") return cur as PgErrorShape;
+        cur = (cur as { cause?: unknown }).cause;
+    }
+    return null;
+}
+
+/**
+ * Normalise any error thrown while talking to the DB. Our own typed errors pass
+ * through, a unique violation on `conflicts[constraint]` becomes ConflictError,
+ * everything else is logged and replaced by a generic DatabaseError.
+ */
+export function toDbError(
+    err: unknown,
+    conflicts: Record<string, { message: string; field: string }> = {},
+): Error {
+    if (
+        err instanceof ValidationError ||
+        err instanceof NotFoundError ||
+        err instanceof ConflictError ||
+        err instanceof DatabaseError
+    ) {
+        return err;
+    }
+    const pg = findPgError(err);
+    if (pg?.code === "23505") {
+        const name = pg.constraint_name ?? pg.constraint ?? "";
+        const hit = conflicts[name];
+        if (hit) return new ConflictError(hit.message, hit.field);
+    }
+    console.error("[db] query failed:", err);
+    return new DatabaseError();
+}
+
+// Shared input schemas
+export const idSchema = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
+export const listOptionsSchema = z.object({
+    includeInactive: z.boolean().default(false),
+    limit: z.number().int().min(1).max(100).optional(),
+    offset: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
+});
+export type ListOptions = { includeInactive?: boolean; limit?: number; offset?: number };
+
+/*
+ * Cache tags for the public read functions. unstable_cache is used because
+ * `cacheComponents` is not enabled in next.config.ts.
+ */
+export const PROJECTS_TAG = "projects";
+export const CERTIFICATIONS_TAG = "certifications";
+/** Safety-net TTL (seconds) for cached public reads; writes invalidate by tag. */
+export const PUBLIC_REVALIDATE_SECONDS = 3600;
+
+/**
+ * Expire a tag immediately after a write. A failure here (e.g. outside a Next
+ * request scope) must never turn a successful write into an error.
+ */
+export function invalidate(tag: string): void {
+    try {
+        revalidateTag(tag, { expire: 0 });
+    } catch (err) {
+        console.error(`[cache] revalidateTag(${tag}) failed:`, err);
+    }
+}
+
+export const activeSchema = z.boolean();
+
+/** ValidationError for an update with no fields. */
+export function emptyPatchError(): ValidationError {
+    return new ValidationError(
+        new z.ZodError([
+            { code: "custom", message: "Update must change at least one field", path: [], input: undefined },
+        ]),
+        "Update must change at least one field",
+    );
+}
