@@ -65,13 +65,12 @@ zachgse-portfolio/
 │   ├── providers.tsx             # next-themes ThemeProvider (client)
 │   ├── globals.css               # Tailwind v4 + DaisyUI
 │   ├── (site)/                   # Public site (route group; URLs have no "(site)")
-│   │   ├── layout.tsx            # Public chrome: Sidebar (desktop), Navbar (mobile), Chatbot
+│   │   ├── layout.tsx            # Renders SiteShell: Sidebar (desktop), Navbar (mobile; its menu button shows the Sidebar in place), Chatbot
 │   │   ├── page.tsx              # Home: Banner, CareerStats, Skills, Expertise, Contact
 │   │   ├── about/page.tsx        # About: Me, Description, Certificate, Education, Work
 │   │   ├── achievement/page.tsx  # Certifications list (server-rendered, ?page=N pagination)
 │   │   ├── project/page.tsx      # All projects
-│   │   ├── project/[slug]/       # Single project (page.tsx, loading.tsx)
-│   │   └── toggled/page.tsx      # Mobile sidebar view (redirects to / on desktop)
+│   │   └── project/[slug]/       # Single project (page.tsx, loading.tsx)
 │   ├── admin/                    # Admin area (noindex, no public chrome)
 │   │   ├── layout.tsx            # Admin metadata (title template, robots noindex)
 │   │   ├── (dashboard)/          # requireAdmin layout + nav: dashboard, projects/, certifications/ (list pages only; create/edit open in a modal), upload/; floating AI assistant button
@@ -96,7 +95,7 @@ zachgse-portfolio/
 │   │   ├── Achievement/          # AchievementContent
 │   │   ├── Home/                 # Banner, CareerStats (server) + CareerStatsView (client), Expertise, Skills
 │   │   ├── Project/              # ProjectContent, ProjectSingleContent
-│   │   ├── Chatbot.tsx  Contact.tsx  Navbar.tsx  Sidebar.tsx
+│   │   ├── Chatbot.tsx  Contact.tsx  Navbar.tsx  Sidebar.tsx  SiteShell.tsx
 │   ├── reusable/                 # Button, Card, Error, Icon
 │   └── skeleton/                 # Suspense fallbacks (About, Achievement, Career, ProjectAll, ProjectSingle)
 ├── db/                           # Owned by database-agent (Drizzle ORM)
