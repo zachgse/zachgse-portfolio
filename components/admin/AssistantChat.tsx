@@ -36,7 +36,7 @@ const statusText: Record<ActionResult["status"], string> = {
     declined: "Cancelled",
 }
 
-const AssistantChat = ({ compact = false }: { compact?: boolean }) => {
+const AssistantChat = () => {
     const router = useRouter()
     const [items, setItems] = useState<Item[]>([])
     const [history, setHistory] = useState<Content[]>([])
@@ -112,11 +112,8 @@ const AssistantChat = ({ compact = false }: { compact?: boolean }) => {
     const locked = loading || pending !== null
 
     return (
-        <section className={compact ? "flex flex-col gap-3" : "flex flex-col gap-3 rounded-xl bg-white p-4 shadow-sm dark:bg-[#232323]"}>
-            <div
-                className={`flex flex-col gap-3 overflow-y-auto pr-1 ${compact ? "h-[min(50vh,22rem)]" : "min-h-64 max-h-[60vh]"}`}
-                aria-live="polite"
-            >
+        <section className="flex flex-col gap-3">
+            <div className="flex h-[min(50vh,22rem)] flex-col gap-3 overflow-y-auto pr-1" aria-live="polite">
                 {items.length === 0 && !loading && (
                     <div className="flex flex-col gap-3 text-sm text-gray-600 dark:text-gray-400">
                         <p>Ask me to look up or change projects and certifications. Changes need your confirmation first.</p>
@@ -206,7 +203,7 @@ const AssistantChat = ({ compact = false }: { compact?: boolean }) => {
             <FormAlert message={error} />
 
             <form
-                className={compact ? "flex flex-col gap-2" : "flex flex-col gap-2 sm:flex-row sm:items-end"}
+                className="flex flex-col gap-2"
                 onSubmit={(e) => {
                     e.preventDefault()
                     void submit(input)

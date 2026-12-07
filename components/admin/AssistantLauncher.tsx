@@ -37,7 +37,7 @@ const AssistantLauncher = () => {
                         <X size={16} />
                     </button>
                 </div>
-                <AssistantChat compact />
+                <AssistantChat />
             </div>
 
             <button
