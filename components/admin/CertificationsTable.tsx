@@ -1,13 +1,19 @@
 "use client"
 
+import { useState } from "react"
+import { useRouter } from "next/navigation"
 import type { ColumnDef } from "@tanstack/react-table"
 import type { Certification } from "@/db/validation"
 import { toggleCertificationActive } from "@/app/admin/(dashboard)/certifications/actions"
+import CertificationForm from "./CertificationForm"
 import DataTable from "./DataTable"
+import FormModal from "./FormModal"
 import RowActions from "./RowActions"
 import StatusBadge from "./StatusBadge"
 
-const columns: ColumnDef<Certification>[] = [
+type ModalState = null | { mode: "create" } | { mode: "edit"; row: Certification }
+
+const buildColumns = (onEdit: (row: Certification) => void): ColumnDef<Certification>[] => [
     {
         accessorKey: "title",
         header: "Title",
@@ -29,7 +35,7 @@ const columns: ColumnDef<Certification>[] = [
             <RowActions
                 id={row.original.id}
                 label={row.original.title}
-                editHref={`/admin/certifications/${row.original.id}`}
+                onEdit={() => onEdit(row.original)}
                 isActive={row.original.is_active}
                 toggleActive={toggleCertificationActive}
             />
@@ -37,13 +43,69 @@ const columns: ColumnDef<Certification>[] = [
     },
 ]
 
-const CertificationsTable = ({ data }: { data: Certification[] }) => (
-    <DataTable
-        columns={columns}
-        data={data}
-        searchPlaceholder="Search certifications…"
-        emptyMessage="No certifications yet."
-    />
-)
+const CertificationsTable = ({ data }: { data: Certification[] }) => {
+    const router = useRouter()
+    const [modal, setModal] = useState<ModalState>(null)
+    const [open, setOpen] = useState(false)
+    const [opens, setOpens] = useState(0)
+
+    const openCreate = () => { setOpens((n) => n + 1); setModal({ mode: "create" }); setOpen(true) }
+    // modal keeps its last value so the content stays stable during the close animation
+    const close = () => setOpen(false)
+    const columns = buildColumns((row) => {
+        setOpens((n) => n + 1)
+        setModal({ mode: "edit", row })
+        setOpen(true)
+    })
+
+    const row = modal?.mode === "edit" ? modal.row : null
+
+    return (
+        <>
+            <div className="flex items-center justify-between">
+                <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Certifications</h1>
+                <button type="button" className="btn btn-neutral btn-sm" onClick={openCreate}>
+                    New certification
+                </button>
+            </div>
+            <DataTable
+                columns={columns}
+                data={data}
+                searchPlaceholder="Search certifications…"
+                emptyMessage="No certifications yet."
+            />
+            <FormModal
+                open={open}
+                onOpenChange={(open) => !open && close()}
+                title={row ? "Edit certification" : "New certification"}
+            >
+                {modal && (
+                    <CertificationForm
+                        key={opens}
+                        id={row?.id ?? null}
+                        initial={
+                            row
+                                ? {
+                                      title: row.title,
+                                      issuer: row.issuer,
+                                      url: row.url,
+                                      icon: row.icon,
+                                      image: row.image,
+                                      achieved_at: row.achieved_at,
+                                      is_active: row.is_active,
+                                  }
+                                : undefined
+                        }
+                        onSuccess={() => {
+                            close()
+                            router.refresh()
+                        }}
+                        onCancel={close}
+                    />
+                )}
+            </FormModal>
+        </>
+    )
+}
 
 export default CertificationsTable

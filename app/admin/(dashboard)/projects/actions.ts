@@ -1,6 +1,6 @@
 "use server"
 
-import { redirect } from "next/navigation"
+import { revalidatePath } from "next/cache"
 import { requireAdmin } from "@/lib/auth"
 import {
     ConflictError,
@@ -12,7 +12,7 @@ import {
 } from "@/db/queries"
 import type { ActionResult } from "@/components/admin/types"
 
-/** Create (id === null) or update a project. Redirects to the list on success. */
+/** Create (id === null) or update a project. Returns { ok: true } on success. */
 export const saveProject = async (id: number | null, input: unknown): Promise<ActionResult> => {
     await requireAdmin()
 
@@ -29,7 +29,8 @@ export const saveProject = async (id: number | null, input: unknown): Promise<Ac
         if (err instanceof NotFoundError) return { formError: "Project not found" }
         return { formError: "Could not save the project. Please try again." }
     }
-    redirect("/admin/projects")
+    revalidatePath("/admin/projects")
+    return { ok: true }
 }
 
 export const toggleProjectActive = async (formData: FormData): Promise<void> => {

@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { useState, useTransition } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { certificationInsertSchema } from "@/db/validation"
@@ -29,7 +28,14 @@ const empty: CertificationFormValues = {
     is_active: true,
 }
 
-const CertificationForm = ({ id = null, initial }: { id?: number | null; initial?: CertificationFormValues }) => {
+type CertificationFormProps = {
+    id?: number | null
+    initial?: CertificationFormValues
+    onSuccess: () => void
+    onCancel: () => void
+}
+
+const CertificationForm = ({ id = null, initial, onSuccess, onCancel }: CertificationFormProps) => {
     const [formError, setFormError] = useState<string | null>(null)
     const [pending, startTransition] = useTransition()
 
@@ -51,7 +57,10 @@ const CertificationForm = ({ id = null, initial }: { id?: number | null; initial
         setFormError(null)
         startTransition(async () => {
             const result = await saveCertification(id, values)
-            if (!result) return
+            if (result.ok) {
+                onSuccess()
+                return
+            }
             setFormError(result.formError ?? null)
             Object.entries(result.fieldErrors ?? {}).forEach(([field, messages]) =>
                 setError(field as keyof CertificationFormValues, { message: messages[0] }),
@@ -75,7 +84,7 @@ const CertificationForm = ({ id = null, initial }: { id?: number | null; initial
     )
 
     return (
-        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5 rounded-xl bg-white p-4 shadow-sm dark:bg-[#232323] sm:p-6">
+        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
             <FormAlert message={formError} />
 
             <Field id="title" label="Title" error={errors.title}>
@@ -107,9 +116,9 @@ const CertificationForm = ({ id = null, initial }: { id?: number | null; initial
                     {pending && <span className="loading loading-spinner loading-sm" aria-hidden="true" />}
                     {pending ? "Saving" : "Save"}
                 </button>
-                <Link href="/admin/certifications" className="btn btn-ghost">
+                <button type="button" className="btn btn-ghost" onClick={onCancel} disabled={pending}>
                     Cancel
-                </Link>
+                </button>
             </div>
         </form>
     )

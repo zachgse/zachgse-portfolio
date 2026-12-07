@@ -1,13 +1,19 @@
 "use client"
 
+import { useState } from "react"
+import { useRouter } from "next/navigation"
 import type { ColumnDef } from "@tanstack/react-table"
 import type { Project } from "@/db/validation"
 import { toggleProjectActive } from "@/app/admin/(dashboard)/projects/actions"
 import DataTable from "./DataTable"
+import FormModal from "./FormModal"
+import ProjectForm from "./ProjectForm"
 import RowActions from "./RowActions"
 import StatusBadge from "./StatusBadge"
 
-const columns: ColumnDef<Project>[] = [
+type ModalState = null | { mode: "create" } | { mode: "edit"; row: Project }
+
+const buildColumns = (onEdit: (row: Project) => void): ColumnDef<Project>[] => [
     {
         accessorKey: "name",
         header: "Name",
@@ -33,7 +39,7 @@ const columns: ColumnDef<Project>[] = [
             <RowActions
                 id={row.original.id}
                 label={row.original.name}
-                editHref={`/admin/projects/${row.original.id}`}
+                onEdit={() => onEdit(row.original)}
                 isActive={row.original.is_active}
                 toggleActive={toggleProjectActive}
             />
@@ -41,8 +47,66 @@ const columns: ColumnDef<Project>[] = [
     },
 ]
 
-const ProjectsTable = ({ data }: { data: Project[] }) => (
-    <DataTable columns={columns} data={data} searchPlaceholder="Search projects…" emptyMessage="No projects yet." />
-)
+const ProjectsTable = ({ data }: { data: Project[] }) => {
+    const router = useRouter()
+    const [modal, setModal] = useState<ModalState>(null)
+    const [open, setOpen] = useState(false)
+    const [opens, setOpens] = useState(0)
+
+    const openCreate = () => { setOpens((n) => n + 1); setModal({ mode: "create" }); setOpen(true) }
+    // modal keeps its last value so the content stays stable during the close animation
+    const close = () => setOpen(false)
+    const columns = buildColumns((row) => {
+        setOpens((n) => n + 1)
+        setModal({ mode: "edit", row })
+        setOpen(true)
+    })
+
+    const row = modal?.mode === "edit" ? modal.row : null
+
+    return (
+        <>
+            <div className="flex items-center justify-between">
+                <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Projects</h1>
+                <button type="button" className="btn btn-neutral btn-sm" onClick={openCreate}>
+                    New project
+                </button>
+            </div>
+            <DataTable columns={columns} data={data} searchPlaceholder="Search projects…" emptyMessage="No projects yet." />
+            <FormModal
+                open={open}
+                onOpenChange={(open) => !open && close()}
+                title={row ? "Edit project" : "New project"}
+            >
+                {modal && (
+                    <ProjectForm
+                        key={opens}
+                        id={row?.id ?? null}
+                        initial={
+                            row
+                                ? {
+                                      name: row.name,
+                                      slug: row.slug,
+                                      description: row.description,
+                                      tags: row.tags.map(({ tag }) => ({ tag })),
+                                      images: row.images.map(({ url }) => ({ url })),
+                                      preview_url: row.preview_url ?? "",
+                                      github_url: row.github_url ?? "",
+                                      developed_at: row.developed_at,
+                                      is_active: row.is_active,
+                                  }
+                                : undefined
+                        }
+                        onSuccess={() => {
+                            close()
+                            router.refresh()
+                        }}
+                        onCancel={close}
+                    />
+                )}
+            </FormModal>
+        </>
+    )
+}
 
 export default ProjectsTable

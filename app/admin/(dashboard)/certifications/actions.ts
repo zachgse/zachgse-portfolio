@@ -1,6 +1,6 @@
 "use server"
 
-import { redirect } from "next/navigation"
+import { revalidatePath } from "next/cache"
 import { requireAdmin } from "@/lib/auth"
 import {
     ConflictError,
@@ -12,7 +12,7 @@ import {
 } from "@/db/queries"
 import type { ActionResult } from "@/components/admin/types"
 
-/** Create (id === null) or update a certification. Redirects to the list on success. */
+/** Create (id === null) or update a certification. Returns { ok: true } on success. */
 export const saveCertification = async (id: number | null, input: unknown): Promise<ActionResult> => {
     await requireAdmin()
 
@@ -29,7 +29,8 @@ export const saveCertification = async (id: number | null, input: unknown): Prom
         if (err instanceof NotFoundError) return { formError: "Certification not found" }
         return { formError: "Could not save the certification. Please try again." }
     }
-    redirect("/admin/certifications")
+    revalidatePath("/admin/certifications")
+    return { ok: true }
 }
 
 export const toggleCertificationActive = async (formData: FormData): Promise<void> => {

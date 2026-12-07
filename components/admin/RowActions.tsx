@@ -1,7 +1,6 @@
 "use client"
 
 import { useTransition } from "react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Eye, EyeOff, Loader2, MoreHorizontal, Pencil } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -17,13 +16,13 @@ import {
 type RowActionsProps = {
     id: number
     label: string
-    editHref: string
+    onEdit: () => void
     isActive: boolean
     toggleActive: (formData: FormData) => Promise<void>
 }
 
 /** "⋯" menu for an admin table row: Edit, and Activate/Deactivate through a server action. */
-const RowActions = ({ id, label, editHref, isActive, toggleActive }: RowActionsProps) => {
+const RowActions = ({ id, label, onEdit, isActive, toggleActive }: RowActionsProps) => {
     const router = useRouter()
     const [pending, startTransition] = useTransition()
 
@@ -53,11 +52,9 @@ const RowActions = ({ id, label, editHref, isActive, toggleActive }: RowActionsP
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-40">
                     <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                    <DropdownMenuItem asChild className="cursor-pointer">
-                        <Link href={editHref}>
-                            <Pencil />
-                            Edit
-                        </Link>
+                    <DropdownMenuItem onSelect={onEdit} className="cursor-pointer">
+                        <Pencil />
+                        Edit
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem

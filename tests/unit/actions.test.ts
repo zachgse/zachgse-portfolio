@@ -5,6 +5,8 @@ const h = vi.hoisted(() => ({
     requireAdmin: vi.fn(),
     signIn: vi.fn(),
     signOut: vi.fn(),
+    revalidatePath: vi.fn(),
+    redirect: vi.fn(),
     fns: {} as Record<string, ReturnType<typeof import("vitest").vi.fn>>,
 }))
 
@@ -15,10 +17,11 @@ class RedirectError extends Error {
 }
 vi.mock("next/navigation", () => ({
     redirect: (url: string) => {
+        h.redirect(url)
         throw new RedirectError(url)
     },
 }))
-vi.mock("next/cache", () => ({ unstable_cache: (f: unknown) => f, revalidateTag: vi.fn() }))
+vi.mock("next/cache", () => ({ unstable_cache: (f: unknown) => f, revalidateTag: vi.fn(), revalidatePath: h.revalidatePath }))
 vi.mock("@/lib/auth", async () => {
     // keep the real isAdminEmail
     const real = (email: string | null | undefined) => {
@@ -71,6 +74,8 @@ beforeEach(() => {
     })
     h.signIn.mockReset()
     h.signOut.mockReset()
+    h.revalidatePath.mockClear()
+    h.redirect.mockClear()
     for (const fn of Object.values(h.fns)) fn.mockClear()
     process.env.ADMIN_EMAIL = "admin@example.com"
     vi.spyOn(console, "error").mockImplementation(() => {})
@@ -139,9 +144,9 @@ describe("every admin action calls requireAdmin first", () => {
         expect(h.signOut).not.toHaveBeenCalled()
     })
     it("requireAdmin runs before the DAL", async () => {
-        await expect(saveProject(null, {})).rejects.toMatchObject({ url: "/admin/projects" })
+        await saveProject(null, {})
         await toggleProjectActive(fd({ id: "1", active: "true" }))
-        await expect(saveCertification(2, {})).rejects.toMatchObject({ url: "/admin/certifications" })
+        await saveCertification(2, {})
         await toggleCertificationActive(fd({ id: "1", active: "false" }))
         expect(h.order).toEqual([
             "requireAdmin", "createProject",
@@ -157,6 +162,22 @@ describe("every admin action calls requireAdmin first", () => {
 })
 
 describe("save actions", () => {
+    it("success returns { ok: true }, revalidates the list path, does not redirect", async () => {
+        expect(await saveProject(null, {})).toEqual({ ok: true })
+        expect(h.revalidatePath).toHaveBeenLastCalledWith("/admin/projects")
+        expect(await saveProject(3, {})).toEqual({ ok: true })
+        expect(h.fns.updateProject).toHaveBeenCalledWith(3, {})
+        expect(await saveCertification(null, {})).toEqual({ ok: true })
+        expect(h.revalidatePath).toHaveBeenLastCalledWith("/admin/certifications")
+        expect(await saveCertification(4, {})).toEqual({ ok: true })
+        expect(h.revalidatePath).toHaveBeenCalledTimes(4)
+        expect(h.redirect).not.toHaveBeenCalled()
+    })
+    it("failures do not revalidate", async () => {
+        h.fns.createProject.mockRejectedValueOnce(new Error("x"))
+        await saveProject(null, {})
+        expect(h.revalidatePath).not.toHaveBeenCalled()
+    })
     it("ValidationError -> fieldErrors + formError, no redirect", async () => {
         const e = z.object({ name: z.string() }).safeParse({})
         if (e.success) throw new Error()

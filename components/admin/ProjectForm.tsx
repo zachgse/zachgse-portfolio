@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { useRef, useState, useTransition } from "react"
 import { useFieldArray, useForm } from "react-hook-form"
 import { projectInsertSchema } from "@/db/validation"
@@ -48,7 +47,14 @@ const empty: ProjectFormValues = {
     is_active: true,
 }
 
-const ProjectForm = ({ id = null, initial }: { id?: number | null; initial?: ProjectFormValues }) => {
+type ProjectFormProps = {
+    id?: number | null
+    initial?: ProjectFormValues
+    onSuccess: () => void
+    onCancel: () => void
+}
+
+const ProjectForm = ({ id = null, initial, onSuccess, onCancel }: ProjectFormProps) => {
     const [formError, setFormError] = useState<string | null>(null)
     const [pending, startTransition] = useTransition()
     const [tagInput, setTagInput] = useState("")
@@ -79,7 +85,10 @@ const ProjectForm = ({ id = null, initial }: { id?: number | null; initial?: Pro
         setFormError(null)
         startTransition(async () => {
             const result = await saveProject(id, toPayload(values))
-            if (!result) return
+            if (result.ok) {
+                onSuccess()
+                return
+            }
             setFormError(result.formError ?? null)
             Object.entries(result.fieldErrors ?? {}).forEach(([field, messages]) =>
                 setError(field as keyof ProjectFormValues, { message: messages[0] }),
@@ -91,7 +100,7 @@ const ProjectForm = ({ id = null, initial }: { id?: number | null; initial?: Pro
     const slugField = register("slug")
 
     return (
-        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5 rounded-xl bg-white p-4 shadow-sm dark:bg-[#232323] sm:p-6">
+        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
             <FormAlert message={formError} />
 
             <Field id="name" label="Name" error={errors.name}>
@@ -230,9 +239,9 @@ const ProjectForm = ({ id = null, initial }: { id?: number | null; initial?: Pro
                     {pending && <span className="loading loading-spinner loading-sm" aria-hidden="true" />}
                     {pending ? "Saving" : "Save"}
                 </button>
-                <Link href="/admin/projects" className="btn btn-ghost">
+                <button type="button" className="btn btn-ghost" onClick={onCancel} disabled={pending}>
                     Cancel
-                </Link>
+                </button>
             </div>
         </form>
     )
