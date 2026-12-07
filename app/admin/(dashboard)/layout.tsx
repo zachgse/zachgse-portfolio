@@ -2,6 +2,7 @@ import { requireAdmin } from "@/lib/auth"
 import { logout } from "@/app/admin/actions"
 import AdminNav from "@/components/admin/AdminNav"
 import ThemeToggle from "@/components/admin/ThemeToggle"
+import AssistantLauncher from "@/components/admin/AssistantLauncher"
 
 const DashboardLayout = async ({ children }: Readonly<{ children: React.ReactNode }>) => {
     const admin = await requireAdmin()
@@ -24,6 +25,7 @@ const DashboardLayout = async ({ children }: Readonly<{ children: React.ReactNod
                 </div>
             </header>
             <main>{children}</main>
+            <AssistantLauncher />
         </div>
     )
 }

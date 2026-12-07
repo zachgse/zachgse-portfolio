@@ -38,8 +38,8 @@ npm run db:migrate  # drizzle-kit: apply migrations (live DB: only with user app
 3. `utils/chat.ts` → `generateAugmentedRetrieval()` routes the query by keyword (`project` / `experience` / `license` / `general`), filters the chunks in `data.json` (which hold precomputed embeddings), ranks them by **cosine similarity**, and builds the prompt context.
 4. The Gemini chat model answers with a system prompt that ignores chunks scoring below 0.5, and returns `{ message }` JSON.
 
-### How the admin assistant works (`/admin/assistant`)
-1. `components/admin/AssistantChat.tsx` (client) POSTs `{ history, message }` or `{ history, decision: "approve" | "reject" }` to `/api/admin/assistant`. The server is stateless: the client keeps the Gemini `Content[]` history and sends it every turn.
+### How the admin assistant works (floating button on every admin dashboard page)
+1. `components/admin/AssistantLauncher.tsx` (mounted in the `(dashboard)` layout, bottom-right like the public Chatbot) opens a popup with `components/admin/AssistantChat.tsx` (client), which POSTs `{ history, message }` or `{ history, decision: "approve" | "reject" }` to `/api/admin/assistant`. The server is stateless: the client keeps the Gemini `Content[]` history and sends it every turn.
 2. `app/api/admin/assistant/route.ts` accepts the admin **session only** (`getAdmin()`; the Bearer token is ignored) and requires a same-origin request.
 3. `lib/assistant.ts` → `runAssistant()` runs a manual Gemini function-calling loop (automatic function calling disabled, at most 6 iterations) over the tools in `lib/admin-tools.ts`, which call `db/queries` directly.
 4. **Read** tools run automatically. The first **write** tool stops the loop and returns `status: "confirm"`. It runs only after the admin clicks Confirm, and its args are re-validated with zod first.
@@ -68,7 +68,7 @@ zachgse-portfolio/
 │   │   └── toggled/page.tsx      # Mobile sidebar view (redirects to / on desktop)
 │   ├── admin/                    # Admin area (noindex, no public chrome)
 │   │   ├── layout.tsx            # Admin metadata (title template, robots noindex)
-│   │   ├── (dashboard)/          # requireAdmin layout + nav: dashboard, projects/, certifications/, upload/, assistant/ (AI assistant)
+│   │   ├── (dashboard)/          # requireAdmin layout + nav: dashboard, projects/, certifications/, upload/; floating AI assistant button
 │   │   ├── actions.ts            # logout server action
 │   │   └── login/                # Login page, LoginForm (client), login server action
 │   └── api/
@@ -83,7 +83,7 @@ zachgse-portfolio/
 │   ├── assistant.ts              # Server-only: Gemini function-calling loop with write confirmation (runAssistant)
 │   └── mcp/server.ts             # Registers the admin-tools registry as MCP tools
 ├── components/
-│   ├── admin/                    # Admin UI: AdminNav, AssistantChat, ProjectForm, CertificationForm, ImageUploader, ThemeToggle
+│   ├── admin/                    # Admin UI: AdminNav, AssistantLauncher, AssistantChat, ProjectForm, CertificationForm, ImageUploader, ThemeToggle
 │   ├── features/                 # Section-specific components
 │   │   ├── About/                # Certificate, Description, Education, Me, Work
 │   │   ├── Achievement/          # AchievementContent

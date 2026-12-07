@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import type { Content } from "@google/genai"
 import type { ActionResult, AssistantResult, PendingAction } from "@/lib/assistant"
@@ -36,7 +36,7 @@ const statusText: Record<ActionResult["status"], string> = {
     declined: "Cancelled",
 }
 
-const AssistantChat = () => {
+const AssistantChat = ({ compact = false }: { compact?: boolean }) => {
     const router = useRouter()
     const [items, setItems] = useState<Item[]>([])
     const [history, setHistory] = useState<Content[]>([])
@@ -45,6 +45,7 @@ const AssistantChat = () => {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const endRef = useRef<HTMLDivElement>(null)
+    const inputId = useId()
 
     useEffect(() => {
         endRef.current?.scrollIntoView({ block: "end" })
@@ -111,8 +112,11 @@ const AssistantChat = () => {
     const locked = loading || pending !== null
 
     return (
-        <section className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow-sm dark:bg-[#232323]">
-            <div className="flex min-h-64 max-h-[60vh] flex-col gap-3 overflow-y-auto pr-1" aria-live="polite">
+        <section className={compact ? "flex flex-col gap-3" : "flex flex-col gap-3 rounded-xl bg-white p-4 shadow-sm dark:bg-[#232323]"}>
+            <div
+                className={`flex flex-col gap-3 overflow-y-auto pr-1 ${compact ? "h-[min(50vh,22rem)]" : "min-h-64 max-h-[60vh]"}`}
+                aria-live="polite"
+            >
                 {items.length === 0 && !loading && (
                     <div className="flex flex-col gap-3 text-sm text-gray-600 dark:text-gray-400">
                         <p>Ask me to look up or change projects and certifications. Changes need your confirmation first.</p>
@@ -202,17 +206,17 @@ const AssistantChat = () => {
             <FormAlert message={error} />
 
             <form
-                className="flex flex-col gap-2 sm:flex-row sm:items-end"
+                className={compact ? "flex flex-col gap-2" : "flex flex-col gap-2 sm:flex-row sm:items-end"}
                 onSubmit={(e) => {
                     e.preventDefault()
                     void submit(input)
                 }}
             >
-                <label htmlFor="assistant-input" className="sr-only">
+                <label htmlFor={inputId} className="sr-only">
                     Message
                 </label>
                 <textarea
-                    id="assistant-input"
+                    id={inputId}
                     className={`${textareaClass} min-h-12 flex-1`}
                     rows={2}
                     maxLength={4000}

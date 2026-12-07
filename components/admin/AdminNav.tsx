@@ -7,7 +7,6 @@ const links = [
     { href: "/admin", label: "Overview", exact: true },
     { href: "/admin/projects", label: "Projects" },
     { href: "/admin/certifications", label: "Certifications" },
-    { href: "/admin/assistant", label: "Assistant" },
 ]
 
 const AdminNav = () => {
