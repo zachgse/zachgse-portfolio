@@ -66,10 +66,11 @@ zachgse-portfolio/
 │   │   ├── Chatbot.tsx  Contact.tsx  Navbar.tsx  Sidebar.tsx
 │   ├── reusable/                 # Button, Card, Error, Icon
 │   └── skeleton/                 # Suspense fallbacks (About, Achievement, Career, ProjectAll, ProjectSingle)
-├── supabase/
+├── supabase/                     # Owned by database-agent
 │   ├── client.ts                 # Browser client (createBrowserClient)
 │   ├── server.ts                 # Server client (cookies)
-│   └── custom.ts                 # cachedFetch(): REST fetch with revalidate: 60
+│   ├── custom.ts                 # cachedFetch(): REST fetch with revalidate: 60
+│   └── migrations/               # (planned) SQL migrations and RLS policies
 ├── utils/
 │   ├── chat.ts                   # RAG: keyword router, cosine similarity, context builder
 │   ├── helper.ts                 # formatDate, formatMessage
@@ -78,7 +79,7 @@ zachgse-portfolio/
 ├── data.json                     # RAG knowledge base: { type, text, embeddings[] }
 ├── rag-data.json                 # Raw RAG source text (draft)
 ├── notes.txt                     # Personal scratch notes
-├── .claude/agents/               # Subagent definitions (coding-agent, testing-agent)
+├── .claude/agents/               # Subagent definitions (coding-agent, database-agent, testing-agent)
 ├── next.config.ts  eslint.config.mjs  postcss.config.mjs  tsconfig.json
 └── AGENTS.md  CLAUDE.md  README.md  .env.example
 ```
@@ -105,7 +106,8 @@ Definitions live in `.claude/agents/`. The **main Claude session is the orchestr
 | Agent | File | Owns (may write) | Never writes |
 |---|---|---|---|
 | **orchestrator** (main session) | n/a | `CLAUDE.md`, `AGENTS.md`, `README.md`, `.claude/**`, git operations | Does not implement large features directly while agents are working |
-| **coding-agent** | `.claude/agents/coding-agent.md` | Production code: `app/`, `components/`, `utils/`, `supabase/`, configs, `data.json`, `rag-data.json`, `.env.example` (names only) | Test files, `.env` |
+| **coding-agent** | `.claude/agents/coding-agent.md` | Production code: `app/`, `components/`, `utils/`, configs, `data.json`, `rag-data.json`, `.env.example` (names only) | Test files, `supabase/**`, `.env` |
+| **database-agent** | `.claude/agents/database-agent.md` | Supabase data layer: `supabase/**` (client helpers, `migrations/`, `seed.sql`), RLS and Storage policies; `utils/types.ts` only when locked to it; `.env.example` (names only) | UI (`app/`, `components/`), test files, `.env`. Never runs anything against the live Supabase project without explicit user approval |
 | **testing-agent** | `.claude/agents/testing-agent.md` | Test files (`*.test.*`, `*.spec.*`, `tests/`, `__tests__/`, `e2e/`) and test configs | Production source. It reports bugs instead of fixing them |
 
 Both agents may **read** any file. Each one ends its turn with a structured report (see its definition).
@@ -130,15 +132,18 @@ Before dispatching, the orchestrator writes a lock table, shown to the user, for
 
 ### 5.2 Workflow
 1. **Plan:** break the user request into tasks and assign files to each.
-2. **Dispatch coding:** send coding-agent its tasks. Several coding tasks may run in parallel **only if their file sets do not overlap**.
-3. **Verify:** once the coding locks are released, send testing-agent the changed files and coding-agent's notes. Testing may run in parallel with coding only on disjoint files (for example, writing tests for `utils/helper.ts` while coding-agent edits `components/`).
-4. **Fix loop:** if testing-agent returns FAIL, send the issues to coding-agent with the same file locks, then verify again. Stop after 3 loops and escalate to the user.
+2. **Dispatch coding:** send coding-agent its tasks, and database-agent any schema, query-helper, or `supabase/` tasks. Several tasks may run in parallel **only if their file sets do not overlap**. When a schema change also changes UI, run database-agent first (it defines the table shape and types), then coding-agent.
+3. **Verify:** once the coding locks are released, send testing-agent the changed files and the coding-agent / database-agent notes. Testing may run in parallel with coding only on disjoint files (for example, writing tests for `utils/helper.ts` while coding-agent edits `components/`).
+4. **Fix loop:** if testing-agent returns FAIL, send the issues to the agent that owns the failing file (coding-agent or database-agent) with the same file locks, then verify again. Stop after 3 loops and escalate to the user.
 5. **Wrap up:** the orchestrator summarizes the files changed and the check results, and commits only if the user asked.
 
 ### 5.3 Parallelism rules
 | Situation | Allowed? |
 |---|---|
 | coding-agent A on `components/Home/*`, coding-agent B on `app/api/*` | ✅ disjoint |
+| database-agent on `supabase/migrations/*` while coding-agent edits `components/About/*` | ✅ disjoint, if the UI does not depend on the new schema |
+| database-agent changes a table shape while coding-agent edits a component that reads it | ⚠️ run database-agent first, then coding-agent |
+| database-agent applying migrations to the live Supabase project | ❌ never without explicit user approval |
 | coding-agent on `utils/chat.ts` while testing-agent writes `utils/chat.test.ts` | ⚠️ only after the coding task finishes (tests depend on the final code) |
 | Any two agents on the same path | ❌ never |
 | Two tasks installing dependencies at once | ❌ never (lockfile) |
@@ -152,6 +157,6 @@ Planned: expose this project's capabilities through an **MCP server** so agents 
 - `regenerate_embeddings`: rebuild `data.json` from `rag-data.json`
 - `run_checks`: lint / tsc / build / tests for testing-agent
 
-When it is built, register it in `.mcp.json`, add its tools to the `tools:` list of the relevant agents, and extend the lock table to cover any files the MCP tools write (for example `data.json`).
+When it is built, register it in `.mcp.json`, add its tools to the `tools:` list of the relevant agents (`get_projects` / `get_certifications` go to database-agent), and extend the lock table to cover any files the MCP tools write (for example `data.json`).
 
 Also planned: add a test runner (Vitest for `utils/`, optionally Playwright for E2E). testing-agent sets it up after the orchestrator approves it (the work holds the `package.json` lock).
