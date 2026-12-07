@@ -9,7 +9,7 @@ Zach Estrella's personal portfolio. It is a Next.js full-stack app that shows pr
 | Area | Tech |
 |---|---|
 | Framework | **Next.js 16.2** (App Router). See AGENTS.md: APIs differ from older versions |
-| UI | React 19, Tailwind CSS v4, DaisyUI 5, lucide-react, react-icons; **shadcn/ui** (Radix, `components/ui/`) for admin UI such as dropdowns, plus shadcn `chart` (Recharts) for dashboard charts |
+| UI | React 19, Tailwind CSS v4, DaisyUI 5, lucide-react, react-icons; **shadcn/ui** (Radix, `components/ui/`) for admin UI such as dropdowns and dialogs, plus shadcn `chart` (Recharts) for dashboard charts |
 | Theme | `next-themes` (class strategy, system default) |
 | Data | Supabase Postgres via **Drizzle ORM** (server-only `db/queries`, cached with tags) + Zod validation; Supabase Auth for the admin login |
 | AI | Google Gemini (`@google/genai`): embeddings + chat with a JSON response schema (public chatbot); function calling (admin assistant) |
@@ -45,6 +45,12 @@ npm run db:migrate  # drizzle-kit: apply migrations (live DB: only with user app
 4. **Read** tools run automatically. The first **write** tool stops the loop and returns `status: "confirm"`. It runs only after the admin clicks Confirm, and its args are re-validated with zod first.
 5. `AssistantChat.tsx` may only `import type` from `lib/assistant.ts` and `lib/admin-tools.ts` (both are `server-only`).
 
+### How admin create/edit works (modal, no separate pages)
+1. `ProjectsTable` / `CertificationsTable` (client) render the page header with the "New …" button and own the modal state: an `open` boolean plus the last `{ mode: "create" } | { mode: "edit", row }`. The last mode and row are kept after the modal closes, so the content stays in place during the close animation. A counter used as the form `key` resets the defaults on every open.
+2. `components/admin/FormModal.tsx` wraps the shadcn `Dialog` (`components/ui/dialog.tsx`) and holds `ProjectForm` / `CertificationForm`, which take `onSuccess` / `onCancel`. Edit pre-fills the form from the table row, with no extra fetch. `RowActions` takes an `onEdit` callback, not a link.
+3. `saveProject` / `saveCertification` (`app/admin/(dashboard)/*/actions.ts`) do not redirect. They call `revalidatePath` on the list and return either `{ ok: true }` or `{ fieldErrors, formError }`; errors are shown inside the modal. On success the table closes the modal and calls `router.refresh()`.
+4. For a new admin module, reuse `FormModal` with the same table-owned state pattern instead of adding `new/` or `[id]/` pages.
+
 ### Data model (Supabase tables)
 - `projects`: `ProjectType` (name, slug, tags, description, images, preview/github URLs, `is_active`, `developed_at`)
 - `certifications`: `CertificationType` (title, issuer, url, icon, image, `is_active`, `achieved_at`)
@@ -68,7 +74,7 @@ zachgse-portfolio/
 │   │   └── toggled/page.tsx      # Mobile sidebar view (redirects to / on desktop)
 │   ├── admin/                    # Admin area (noindex, no public chrome)
 │   │   ├── layout.tsx            # Admin metadata (title template, robots noindex)
-│   │   ├── (dashboard)/          # requireAdmin layout + nav: dashboard, projects/, certifications/, upload/; floating AI assistant button
+│   │   ├── (dashboard)/          # requireAdmin layout + nav: dashboard, projects/, certifications/ (list pages only; create/edit open in a modal), upload/; floating AI assistant button
 │   │   ├── actions.ts            # logout server action
 │   │   └── login/                # Login page, LoginForm (client), login server action
 │   └── api/
@@ -83,8 +89,8 @@ zachgse-portfolio/
 │   ├── assistant.ts              # Server-only: Gemini function-calling loop with write confirmation (runAssistant)
 │   └── mcp/server.ts             # Registers the admin-tools registry as MCP tools
 ├── components/
-│   ├── ui/                       # shadcn/ui components (button, dropdown-menu, chart, table, input); add more with `npx shadcn@latest add <name>`
-│   ├── admin/                    # Admin UI: AdminNav, AssistantLauncher, AssistantChat, ProjectForm, CertificationForm, ImageUploader, ThemeToggle; DataTable (TanStack Table v8, shadcn pattern) + ProjectsTable/CertificationsTable + RowActions dropdown
+│   ├── ui/                       # shadcn/ui components (button, dropdown-menu, dialog, chart, table, input); add more with `npx shadcn@latest add <name>`
+│   ├── admin/                    # Admin UI: AdminNav, AssistantLauncher, AssistantChat, ProjectForm, CertificationForm, ImageUploader, ThemeToggle; DataTable (TanStack Table v8, shadcn pattern) + ProjectsTable/CertificationsTable + RowActions dropdown; FormModal (reusable create/edit dialog)
 │   ├── features/                 # Section-specific components
 │   │   ├── About/                # Certificate, Description, Education, Me, Work
 │   │   ├── Achievement/          # AchievementContent
