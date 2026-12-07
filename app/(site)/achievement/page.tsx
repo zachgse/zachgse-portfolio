@@ -9,12 +9,12 @@ export const metadata: Metadata = {
     description: "Achievement section of Zach's Portfolio",
 }; 
 
-const Achievement = () => {
-    
+const Achievement = async({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) => {
+    const { page } = await searchParams;
     return (
         <Card className="h-full">
             <Suspense fallback={<AchievementSkeleton/>}>
-                <AchievementContent/>
+                <AchievementContent page={page}/>
             </Suspense>
         </Card>
     )

@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import Card from "@/components/reusable/Card";
 import Error from "@/components/reusable/Error";
 import ProjectSingleContent from "@/components/features/Project/ProjectSingleContent";
-import { cachedFetch } from "@/supabase/custom";
+import { getProjectBySlug } from "@/db/queries";
 
 export async function generateMetadata(
     { params }: { params: Promise<{ slug: string }> }
@@ -17,10 +17,9 @@ export async function generateMetadata(
 
 const ProjectSlug = async({ params }: { params: Promise<{ slug: string }> }) => {
     const {slug} = await params;
-    const projects = await cachedFetch(`projects?slug=eq.${slug}&limit=1`);
-    const project = projects?.[0] ?? null;
+    const project = await getProjectBySlug(slug);
 
-    if (!slug || !project) return <Error/>
+    if (!project) return <Error/>
 
     return (
         <Card className="w-full flex flex-col gap-3">

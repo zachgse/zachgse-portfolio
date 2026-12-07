@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { formatDate } from "@/utils/helper";
 import { Book, Folder } from "lucide-react";
-import { cachedFetch } from "@/supabase/custom";
-import { ProjectType } from "@/utils/types";
+import { listProjects } from "@/db/queries";
 
 const ProjectContent = async() => {
-    const projects = await cachedFetch("projects?order=developed_at.desc");
+    const projects = await listProjects();
 
     return (
         <div className="w-full flex flex-col gap-3">
@@ -15,7 +14,7 @@ const ProjectContent = async() => {
             </div>
             <div className="grid md:grid-cols-3 grid-cols-2 gap-4">
                 {projects.length > 0 && (
-                    projects.map((project:ProjectType) => (
+                    projects.map((project) => (
                         <Link href={`/project/${project.slug}`} key={project.id} 
                             className="col-span-1 border border-gray-300 dark:border-[#313131] dark:bg-[#313131] rounded-lg flex items-start gap-4 p-4 hover:border-info hover:text-info cursor-pointer">
                             <Book size={16} className="mt-1"/>

@@ -2,11 +2,10 @@ import Link from "next/link";
 import Button from "@/components/reusable/Button";
 import { formatDate } from "@/utils/helper";
 import { Award, Calendar, ExternalLink } from "lucide-react";
-import { cachedFetch } from "@/supabase/custom";
-import type { CertificationType } from "@/utils/types";
+import { listCertifications } from "@/db/queries";
 
 const Certificate = async() => {
-    const certificates = await cachedFetch("certifications?limit=4")
+    const certificates = await listCertifications({ limit: 4 })
 
     return (
         <div className="w-full flex flex-col gap-3">
@@ -15,7 +14,7 @@ const Certificate = async() => {
                 <p className="font-bold text-2xl">Certifications</p>
             </div>
             <div className="flex flex-col gap-4">
-                {certificates.map((certificate:CertificationType) => (
+                {certificates.map((certificate) => (
                 <div key={certificate.id} className="w-full flex gap-4"> 
                     <div className="flex flex-1 gap-4">
                         <img src={certificate.icon} alt={`${certificate.issuer} icon`} className="w-16 h-16"/>

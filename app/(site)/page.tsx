@@ -4,6 +4,8 @@ import Banner from "@/components/features/Home/Banner";
 import CareerStats from "@/components/features/Home/CareerStats";
 import Skills from "@/components/features/Home/Skills";
 import Expertise from "@/components/features/Home/Expertise";
+import CareerSkeleton from "@/components/skeleton/CareerSkeleton";
+import { Suspense } from "react";
 import Contact from "@/components/features/Contact";
 
 export const metadata: Metadata = {
@@ -19,7 +21,9 @@ const Home = () => {
           <Banner/>
         </Card>
         <Card>
-          <CareerStats/>
+          <Suspense fallback={<CareerSkeleton/>}>
+            <CareerStats/>
+          </Suspense>
         </Card>
       </div>
       <div className="flex flex-col gap-4 lg:w-1/3">
