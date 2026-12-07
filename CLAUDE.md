@@ -12,7 +12,7 @@ Zach Estrella's personal portfolio. It is a Next.js full-stack app that shows pr
 | UI | React 19, Tailwind CSS v4, DaisyUI 5, lucide-react, react-icons |
 | Theme | `next-themes` (class strategy, system default) |
 | Data | Supabase Postgres via **Drizzle ORM** (server-only `db/queries`, cached with tags) + Zod validation; Supabase Auth for the admin login |
-| AI | Google Gemini (`@google/genai`): embeddings + chat with a JSON response schema |
+| AI | Google Gemini (`@google/genai`): embeddings + chat with a JSON response schema (public chatbot); function calling (admin assistant) |
 | Forms / UX | react-hook-form, react-countup, react-simple-typewriter, react-fast-marquee, react-loader-spinner |
 | Tooling | TypeScript (strict), ESLint 9 (`next/core-web-vitals` + `typescript`) |
 
@@ -38,6 +38,13 @@ npm run db:migrate  # drizzle-kit: apply migrations (live DB: only with user app
 3. `utils/chat.ts` → `generateAugmentedRetrieval()` routes the query by keyword (`project` / `experience` / `license` / `general`), filters the chunks in `data.json` (which hold precomputed embeddings), ranks them by **cosine similarity**, and builds the prompt context.
 4. The Gemini chat model answers with a system prompt that ignores chunks scoring below 0.5, and returns `{ message }` JSON.
 
+### How the admin assistant works (`/admin/assistant`)
+1. `components/admin/AssistantChat.tsx` (client) POSTs `{ history, message }` or `{ history, decision: "approve" | "reject" }` to `/api/admin/assistant`. The server is stateless: the client keeps the Gemini `Content[]` history and sends it every turn.
+2. `app/api/admin/assistant/route.ts` accepts the admin **session only** (`getAdmin()`; the Bearer token is ignored) and requires a same-origin request.
+3. `lib/assistant.ts` → `runAssistant()` runs a manual Gemini function-calling loop (automatic function calling disabled, at most 6 iterations) over the tools in `lib/admin-tools.ts`, which call `db/queries` directly.
+4. **Read** tools run automatically. The first **write** tool stops the loop and returns `status: "confirm"`. It runs only after the admin clicks Confirm, and its args are re-validated with zod first.
+5. `AssistantChat.tsx` may only `import type` from `lib/assistant.ts` and `lib/admin-tools.ts` (both are `server-only`).
+
 ### Data model (Supabase tables)
 - `projects`: `ProjectType` (name, slug, tags, description, images, preview/github URLs, `is_active`, `developed_at`)
 - `certifications`: `CertificationType` (title, issuer, url, icon, image, `is_active`, `achieved_at`)
@@ -61,16 +68,22 @@ zachgse-portfolio/
 │   │   └── toggled/page.tsx      # Mobile sidebar view (redirects to / on desktop)
 │   ├── admin/                    # Admin area (noindex, no public chrome)
 │   │   ├── layout.tsx            # Admin metadata (title template, robots noindex)
-│   │   ├── page.tsx              # Dashboard (requireAdmin)
+│   │   ├── (dashboard)/          # requireAdmin layout + nav: dashboard, projects/, certifications/, upload/, assistant/ (AI assistant)
 │   │   ├── actions.ts            # logout server action
 │   │   └── login/                # Login page, LoginForm (client), login server action
 │   └── api/
 │       ├── google/route.ts       # POST: Gemini embeddings + RAG chat endpoint
+│       ├── mcp/route.ts          # MCP server endpoint (see §6)
 │       └── admin/                # REST API: projects + certifications (GET/POST, [id] GET/PATCH); see its README.md
+│           └── assistant/route.ts  # POST: admin AI assistant (session only)
 ├── proxy.ts                      # Next 16 proxy (ex-middleware): refreshes Supabase session, redirects /admin → /admin/login (UX only)
 ├── lib/
-│   └── auth.ts                   # Server-only: getAdmin, requireAdmin, verifyApiToken, authorizeApiRequest
+│   ├── auth.ts                   # Server-only: getAdmin, requireAdmin, verifyApiToken, authorizeApiRequest
+│   ├── admin-tools.ts            # Server-only: shared tool registry (10 tools, read/write kind, zod shapes, handlers); used by MCP + assistant
+│   ├── assistant.ts              # Server-only: Gemini function-calling loop with write confirmation (runAssistant)
+│   └── mcp/server.ts             # Registers the admin-tools registry as MCP tools
 ├── components/
+│   ├── admin/                    # Admin UI: AdminNav, AssistantChat, ProjectForm, CertificationForm, ImageUploader, ThemeToggle
 │   ├── features/                 # Section-specific components
 │   │   ├── About/                # Certificate, Description, Education, Me, Work
 │   │   ├── Achievement/          # AchievementContent
@@ -169,7 +182,7 @@ Before dispatching, the orchestrator writes a lock table, shown to the user, for
 
 ## 6. MCP Server and Roadmap
 
-**Built:** `/api/mcp` (`app/api/mcp/route.ts` + `lib/mcp/server.ts`; see `lib/mcp/README.md`), stateless Streamable HTTP, Bearer `ADMIN_API_TOKEN` only. Registered in `.mcp.json` (the token is read from the shell environment, not `.env`). Tools: `list_projects`, `get_project`, `create_project`, `update_project`, `set_project_active`, and the same five for certifications. They write to the live database through `db/queries`, so agents call write tools only when the user asks.
+**Built:** `/api/mcp` (`app/api/mcp/route.ts` + `lib/mcp/server.ts`; see `lib/mcp/README.md`). The tools are defined once in `lib/admin-tools.ts` and shared with the admin assistant, so a tool added or changed there appears in both. Stateless Streamable HTTP, Bearer `ADMIN_API_TOKEN` only. Registered in `.mcp.json` (the token is read from the shell environment, not `.env`). Tools: `list_projects`, `get_project`, `create_project`, `update_project`, `set_project_active`, and the same five for certifications. They write to the live database through `db/queries`, so agents call write tools only when the user asks.
 
 **Planned tools:**
 - `query_portfolio`: run the RAG pipeline (`generateAugmentedRetrieval` + Gemini)
