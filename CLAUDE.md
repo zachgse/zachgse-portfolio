@@ -9,7 +9,7 @@ Zach Estrella's personal portfolio. It is a Next.js full-stack app that shows pr
 | Area | Tech |
 |---|---|
 | Framework | **Next.js 16.2** (App Router). See AGENTS.md: APIs differ from older versions |
-| UI | React 19, Tailwind CSS v4, DaisyUI 5, lucide-react, react-icons |
+| UI | React 19, Tailwind CSS v4, DaisyUI 5, lucide-react, react-icons; **shadcn/ui** (Radix, `components/ui/`) for admin UI such as dropdowns, plus shadcn `chart` (Recharts) for dashboard charts |
 | Theme | `next-themes` (class strategy, system default) |
 | Data | Supabase Postgres via **Drizzle ORM** (server-only `db/queries`, cached with tags) + Zod validation; Supabase Auth for the admin login |
 | AI | Google Gemini (`@google/genai`): embeddings + chat with a JSON response schema (public chatbot); function calling (admin assistant) |
@@ -83,6 +83,7 @@ zachgse-portfolio/
 │   ├── assistant.ts              # Server-only: Gemini function-calling loop with write confirmation (runAssistant)
 │   └── mcp/server.ts             # Registers the admin-tools registry as MCP tools
 ├── components/
+│   ├── ui/                       # shadcn/ui components (button, dropdown-menu, chart); add more with `npx shadcn@latest add <name>`
 │   ├── admin/                    # Admin UI: AdminNav, AssistantLauncher, AssistantChat, ProjectForm, CertificationForm, ImageUploader, ThemeToggle
 │   ├── features/                 # Section-specific components
 │   │   ├── About/                # Certificate, Description, Education, Me, Work
@@ -128,6 +129,7 @@ zachgse-portfolio/
 - **Security:** never read, print, or commit `.env`. Gemini keys stay server-side (`app/api/**`). Never call the real Gemini or Supabase APIs from tests.
 - **Version control:** only the orchestrator (the main Claude session) runs git write commands, and only when the user asks. Commit messages are short and imperative ("Add …", "Update …").
 - **Scope:** make the requested change and nothing else. Report problems you notice instead of fixing them silently.
+- **shadcn/ui and DaisyUI share `app/globals.css`.** shadcn's raw CSS variables are prefixed `--ui-*` (`--ui-border`, `--ui-primary`, …) because DaisyUI already uses names like `--border` (a 1px width). When `shadcn add` writes new variables to `globals.css`, or a component references `var(--<token>)`, rename it to `--ui-<token>`. shadcn's radius overrides and global base styles are left out on purpose so the public site keeps its look. Use shadcn components on the admin side; the public site stays on DaisyUI/Tailwind.
 - **Known caveat:** `Chatbot.tsx` (a client component) imports `utils/chat.ts`, which imports `data.json` with its embeddings. That can bloat the client bundle. Check this before you change either file.
 
 ## 4. Agents
