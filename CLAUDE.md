@@ -83,8 +83,8 @@ zachgse-portfolio/
 │   ├── assistant.ts              # Server-only: Gemini function-calling loop with write confirmation (runAssistant)
 │   └── mcp/server.ts             # Registers the admin-tools registry as MCP tools
 ├── components/
-│   ├── ui/                       # shadcn/ui components (button, dropdown-menu, chart); add more with `npx shadcn@latest add <name>`
-│   ├── admin/                    # Admin UI: AdminNav, AssistantLauncher, AssistantChat, ProjectForm, CertificationForm, ImageUploader, ThemeToggle
+│   ├── ui/                       # shadcn/ui components (button, dropdown-menu, chart, table, input); add more with `npx shadcn@latest add <name>`
+│   ├── admin/                    # Admin UI: AdminNav, AssistantLauncher, AssistantChat, ProjectForm, CertificationForm, ImageUploader, ThemeToggle; DataTable (TanStack Table v8, shadcn pattern) + ProjectsTable/CertificationsTable + RowActions dropdown
 │   ├── features/                 # Section-specific components
 │   │   ├── About/                # Certificate, Description, Education, Me, Work
 │   │   ├── Achievement/          # AchievementContent
