@@ -25,13 +25,14 @@ const AchievementContent = async({ page: rawPage }: { page?: string | string[] }
     const achievements = await listCertifications({ limit: PER_PAGE, offset: (page - 1) * PER_PAGE });
 
     return (
-        <div className="w-full h-full flex flex-col gap-3">
+        <div className="w-full h-full lg:flex-1 lg:min-h-0 flex flex-col gap-3">
             <div className="flex items-center gap-2">
                 <Award size={20}/>
                 <p className="font-bold text-2xl">Licenses & Certifications</p>
             </div>
             
-            <div className="grid grid-cols-4 gap-8">
+            {/* lg+: the card has a fixed height, so the rows sit closer together to fit it. */}
+            <div className="grid grid-cols-4 gap-8 lg:gap-y-4">
                 {achievements.map((achievement) => (
                     <div key={achievement.id} className="md:col-span-1 col-span-2 flex flex-col gap-2 text-center group">
                         <div className="border border-gray-300 dark:border-[#212121] relative overflow-hidden rounded-lg">
@@ -60,7 +61,9 @@ const AchievementContent = async({ page: rawPage }: { page?: string | string[] }
                 ))}
             </div>
 
-            <div className="mt-auto">
+            {/* lg:pr-14 keeps the Next button clear of the floating chat button, which now
+                overlaps the card's bottom-right corner. */}
+            <div className="mt-auto lg:pr-14">
                 <Pagination page={page} totalPage={totalPage} total={total} perPage={PER_PAGE} label="certifications"/>
             </div>
         </div>
