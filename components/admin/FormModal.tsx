@@ -14,7 +14,7 @@ type FormModalProps = {
 /** Scrollable modal shell for admin create/edit forms. */
 const FormModal = ({ open, onOpenChange, title, description, children }: FormModalProps) => (
     <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
             <DialogHeader>
                 <DialogTitle>{title}</DialogTitle>
                 {description ? <DialogDescription>{description}</DialogDescription> : <DialogDescription className="sr-only">{title}</DialogDescription>}

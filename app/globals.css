@@ -9,6 +9,16 @@ html {
 }
 
 /*
+ * Dev only: Next.js appends <script data-nextjs-dev-overlay style="display:block;position:absolute">
+ * after the page, which adds ~46px of scroll to full-height pages (e.g. /admin/login).
+ * Fixed positioning takes it out of the scroll height; the dev tools still work.
+ * The element does not exist in production builds.
+ */
+script[data-nextjs-dev-overlay] {
+  position: fixed !important;
+}
+
+/*
  * shadcn/ui tokens (admin components in components/ui).
  * Raw values use a --ui- prefix because DaisyUI already uses --border (a 1px width)
  * and other short names; renaming them keeps DaisyUI's borders intact.

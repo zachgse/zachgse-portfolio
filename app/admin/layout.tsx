@@ -16,7 +16,7 @@ const AdminLayout = async ({ children }: Readonly<{ children: React.ReactNode }>
 
     return (
         <AdminThemeProvider nonce={nonce}>
-            <div className="min-h-screen bg-[#f2f1f6] text-gray-900 dark:bg-[#313131] dark:text-gray-100">
+            <div className="min-h-dvh bg-[#f2f1f6] text-gray-900 dark:bg-[#313131] dark:text-gray-100">
                 {children}
             </div>
         </AdminThemeProvider>

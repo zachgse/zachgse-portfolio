@@ -23,8 +23,8 @@ const AppShell = ({ links, subtitle, action, footer, floating, children }: AppSh
 
     return (
         <>
-            <div className="grid grid-cols-8 w-full min-h-screen">
-                <div className="lg:col-span-2 lg:block hidden sticky top-0 h-screen p-6">
+            <div className="grid grid-cols-8 w-full min-h-dvh">
+                <div className="lg:col-span-2 lg:block hidden sticky top-0 h-dvh p-6">
                     <div className="h-full">
                         <Card className="h-full">
                             <Sidebar links={links} subtitle={subtitle} action={action} footer={footer}/>
