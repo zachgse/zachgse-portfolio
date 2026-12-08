@@ -15,7 +15,9 @@ export const metadata: Metadata = {
 
 const Home = () => {
   return (
-    <div className="flex lg:flex-row flex-col gap-8">
+    // lg+: at least as tall as the sticky sidebar card (100dvh minus its p-6). -mb-18 trims the shell's
+    // lg:pb-24 down to 1.5rem so the bottom edges line up with the sidebar.
+    <div className="flex lg:flex-row flex-col gap-8 lg:min-h-[calc(100dvh-3rem)] lg:-mb-18">
       <div className="flex flex-col lg:w-2/3 gap-4"> 
         <Card className="relative text-white !p-0">          
           <Banner/>
@@ -26,14 +28,15 @@ const Home = () => {
           </Suspense>
         </Card>
       </div>
+      {/* lg+: each card grows to share the column's height, with its content kept at the top */}
       <div className="flex flex-col gap-4 lg:w-1/3">
-        <Card>
+        <Card className="lg:flex-1">
           <Skills/>
         </Card>
-        <Card>
+        <Card className="lg:flex-1">
           <Expertise/>
         </Card>
-        <Card>
+        <Card className="lg:flex-1">
           <Contact/>
         </Card>
       </div>
