@@ -16,7 +16,10 @@ export const metadata: Metadata = {
 
 const About = () => {
     return (
-        <div className="flex lg:flex-row flex-col gap-8">
+        // lg+: at least as tall as the sticky sidebar card (100dvh minus its p-6), and the
+        // Certifications card in the main column grows to fill it. -mb-18 trims the shell's lg:pb-24 down to 1.5rem so the
+        // bottom edges line up with the sidebar.
+        <div className="flex lg:flex-row flex-col gap-8 lg:min-h-[calc(100dvh-3rem)] lg:-mb-18">
             <div className="flex flex-col lg:w-2/3 gap-4"> 
                 <Card className="relative w-full h-60 !bg-black">
                     <Me/>
@@ -24,7 +27,7 @@ const About = () => {
                 <Card>
                     <Description/>
                 </Card>
-                <Card>
+                <Card className="lg:flex-1">
                     <Suspense fallback={<AboutSkeleton/>}>
                         <Certificate/>
                     </Suspense> 

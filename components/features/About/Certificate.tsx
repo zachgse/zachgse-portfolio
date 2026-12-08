@@ -5,7 +5,7 @@ import { Award, Calendar, ExternalLink } from "lucide-react";
 import { listCertifications } from "@/db/queries";
 
 const Certificate = async() => {
-    const certificates = await listCertifications({ limit: 4 })
+    const certificates = await listCertifications({ limit: 2 })
 
     return (
         <div className="w-full flex flex-col gap-3">
