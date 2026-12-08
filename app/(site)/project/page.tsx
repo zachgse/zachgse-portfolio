@@ -9,11 +9,12 @@ export const metadata: Metadata = {
     description: "Project section of Zach's Portfolio",
 }; 
 
-const Project = () => {
+const Project = async({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) => {
+    const { page } = await searchParams;
     return (
         <Card>
             <Suspense fallback={<ProjectAllSkeleton/>}>
-                <ProjectContent/>
+                <ProjectContent page={page}/>
             </Suspense>
         </Card>
     )

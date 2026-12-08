@@ -1,8 +1,8 @@
-import clsx from "clsx";
 import Link from "next/link";
 import Button from "@/components/reusable/Button";
 import { formatDate } from "@/utils/helper";
-import { ArrowLeft, ArrowRight, Award, Calendar, ExternalLink } from "lucide-react";
+import { Award, Calendar, ExternalLink } from "lucide-react";
+import Pagination from "@/components/reusable/Pagination";
 import Error from "@/components/reusable/Error";
 import { countCertifications, listCertifications } from "@/db/queries";
 
@@ -60,25 +60,8 @@ const AchievementContent = async({ page: rawPage }: { page?: string | string[] }
                 ))}
             </div>
 
-            <div className="flex gap-2 items-center mt-auto">
-                {page > 1 && 
-                <Link href={`?page=${page - 1}`} aria-label="Previous page" className="text-blue-500">
-                    <ArrowLeft size={16}/>
-                </Link>
-                }
-                {Array.from({length:totalPage}).map((_, index:number) => (
-                    <Link key={index} href={`?page=${index + 1}`}
-                        className={clsx("text-lg",
-                            page == index + 1 ? "text-blue-500 underline font-semibold" : "text-blue-400"
-                        )}>
-                        {index+1}
-                    </Link>
-                ))}
-                {page < totalPage && 
-                <Link href={`?page=${page + 1}`} aria-label="Next page" className="text-blue-500">
-                    <ArrowRight size={16}/>
-                </Link>
-                }
+            <div className="mt-auto">
+                <Pagination page={page} totalPage={totalPage} total={total} perPage={PER_PAGE} label="certifications"/>
             </div>
         </div>
     )
