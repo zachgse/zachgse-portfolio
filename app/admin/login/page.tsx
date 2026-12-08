@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import Image from "next/image"
-import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import BannerImg from "@/public/assets/img/banner.jpg"
 import GradPic from "@/public/assets/img/grad.png"
@@ -29,13 +28,17 @@ const LoginPage = () => (
                 <LoginForm />
             </div>
         </div>
-        <Link
+        {/* Plain <a> on purpose: /admin pages send a nonce CSP, and a client-side <Link> navigation
+            keeps that CSP, which blocks the inline <style> tags public-site libraries inject
+            (e.g. react-fast-marquee). A full page load picks up the public site's headers. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a
             href="/"
             className="relative flex items-center gap-2 rounded-md bg-white/80 px-3 py-1 text-sm text-gray-700 hover:text-info dark:bg-[#212121]/80 dark:text-gray-300 dark:hover:text-info"
         >
             <ArrowLeft size={16} />
             Back to portfolio
-        </Link>
+        </a>
     </div>
 )
 
