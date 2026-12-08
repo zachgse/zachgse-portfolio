@@ -31,7 +31,9 @@ const AppShell = ({ links, subtitle, action, footer, floating, children }: AppSh
                         </Card>
                     </div>
                 </div>
-                <div className="lg:col-span-6 col-span-8 min-w-0 p-6 lg:mb-0 mb-24">
+                {/* Bottom padding keeps the end of the page clear of the floating chat button
+                    (h-12 at bottom-8 on lg, bottom-24 above the h-20 mobile Navbar). */}
+                <div className="lg:col-span-6 col-span-8 min-w-0 p-6 pb-16 lg:pb-24 lg:mb-0 mb-24">
                     <div className={menuOpen ? "hidden lg:contents" : "contents"}>
                         {children}
                     </div>
