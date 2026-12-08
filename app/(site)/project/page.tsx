@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 const Project = async({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) => {
     const { page } = await searchParams;
     return (
-        <Card>
+        // Below lg the card fills the screen down to just above the fixed Navbar:
+        // 100dvh minus the shell's top padding (1.5rem), the Navbar (5rem) and a 1rem gap.
+        // -mb-16 cancels the shell's pb-16 so only its mb-24 (Navbar + gap) remains.
+        <Card className="flex flex-col max-lg:min-h-[calc(100dvh-7.5rem)] max-lg:-mb-16">
             <Suspense fallback={<ProjectAllSkeleton/>}>
                 <ProjectContent page={page}/>
             </Suspense>
