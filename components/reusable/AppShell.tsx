@@ -1,4 +1,5 @@
 "use client"
+import clsx from "clsx";
 import React from "react";
 import { usePathname } from "next/navigation";
 import Card from "@/components/reusable/Card";
@@ -32,14 +33,17 @@ const AppShell = ({ links, subtitle, action, footer, floating, children }: AppSh
                     </div>
                 </div>
                 {/* Bottom padding keeps the end of the page clear of the floating chat button
-                    (h-12 at bottom-8 on lg, bottom-24 above the h-20 mobile Navbar). */}
-                <div className="lg:col-span-6 col-span-8 min-w-0 p-6 pb-16 lg:pb-24 lg:mb-0 mb-24">
+                    (h-12 at bottom-8 on lg, bottom-24 above the h-20 mobile Navbar).
+                    With the mobile menu open, the column fills the viewport above the h-20
+                    Navbar exactly (p-6 leaves the gap), so the page does not scroll. */}
+                <div className={clsx("lg:col-span-6 col-span-8 min-w-0 p-6 lg:pb-24",
+                                menuOpen ? "h-[calc(100dvh-5rem)] lg:h-auto" : "pb-16 mb-24 lg:mb-0")}>
                     <div className={menuOpen ? "hidden lg:contents" : "contents"}>
                         {children}
                     </div>
                     {menuOpen && (
-                        <div className="lg:hidden">
-                            <Card>
+                        <div className="lg:hidden h-full">
+                            <Card className="h-full">
                                 <Sidebar links={links} subtitle={subtitle} action={action} footer={footer}/>
                             </Card>
                         </div>
