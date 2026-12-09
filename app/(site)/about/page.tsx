@@ -6,6 +6,7 @@ import Description from "@/components/features/About/Description";
 import Certificate from "@/components/features/About/Certificate";
 import Education from "@/components/features/About/Education";
 import Work from "@/components/features/About/Work";
+import GitHub from "@/components/features/About/GitHub";
 import AboutSkeleton from "@/components/skeleton/AboutSkeleton";
 import SectionSkeleton from "@/components/skeleton/SectionSkeleton";
 import { Suspense } from "react";
@@ -48,6 +49,11 @@ const About = () => {
                 <Card>
                     <Suspense fallback={<SectionSkeleton rows={1} rowClassName="h-16"/>}>
                         <Work/>
+                    </Suspense>
+                </Card>
+                <Card>
+                    <Suspense fallback={<SectionSkeleton rows={1} rowClassName="h-28"/>}>
+                        <GitHub/>
                     </Suspense>
                 </Card>
                 <Card>

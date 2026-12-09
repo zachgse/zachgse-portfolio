@@ -94,6 +94,7 @@ See [.env.example](.env.example) for the full list:
 | `DATABASE_URL`, `DIRECT_DATABASE_URL` | Postgres connection for Drizzle (app and drizzle-kit) |
 | `ADMIN_EMAIL`, `ADMIN_API_TOKEN` | Admin login and API/MCP token |
 | `VERCEL_ANALYTICS_TOKEN`, `VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID` | Analytics panel on the dashboard (team ID is optional) |
+| `GITHUB_TOKEN` | GitHub contribution timeline on the About page |
 | `NEXT_PUBLIC_SITE_URL` | Optional override of the public site URL |
 
 ### Scripts
