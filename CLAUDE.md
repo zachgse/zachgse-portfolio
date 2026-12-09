@@ -50,11 +50,20 @@ npm run db:migrate  # drizzle-kit: apply migrations (live DB: only with user app
 2. `components/admin/FormModal.tsx` wraps the shadcn `Dialog` (`components/ui/dialog.tsx`) and holds `ProjectForm` / `CertificationForm`, which take `onSuccess` / `onCancel`. Edit pre-fills the form from the table row, with no extra fetch. `RowActions` takes an `onEdit` callback, not a link.
 3. `saveProject` / `saveCertification` (`app/admin/(dashboard)/*/actions.ts`) do not redirect. They call `revalidatePath` on the list and return either `{ ok: true }` or `{ fieldErrors, formError }`; errors are shown inside the modal. On success the table closes the modal and calls `router.refresh()`.
 4. For a new admin module, reuse `FormModal` with the same table-owned state pattern instead of adding `new/` or `[id]/` pages.
+5. Resume, Skills, Expertise and Work use the same pattern. `RowActions` also takes optional `onDelete` (opens a confirm `AlertDialog`, `components/ui/alert-dialog.tsx`) and `extraActions` (e.g. Resume's "Set as current"). Their `remove*` actions hard-delete. Errors are mapped by the server-only `components/admin/actionErrors.ts`.
+6. About is a single form page (`AboutForm`), not a table: it saves the `profile` singleton with `upsertProfile`.
 
 ### Data model (Supabase tables)
 - `projects`: `ProjectType` (name, slug, tags, description, images, preview/github URLs, `is_active`, `developed_at`)
 - `certifications`: `CertificationType` (title, issuer, url, icon, image, `is_active`, `achieved_at`)
-- Images come from Supabase Storage (`.../storage/v1/object/public/assets/**`, allow-listed in `next.config.ts`).
+- `resumes`: `ResumeType` (label, file_url, `is_active` = current; a partial unique index allows at most one current). The site layout reads `getCurrentResume()` and falls back to `/assets/pdf/Zach Estrella - Resume.pdf` if none is current or the lookup fails
+- `skills`: `SkillType` (name, icon, `row` 1 or 2 = which Home marquee, `sort_order`, `is_active`). The Home "Technologies" stat is `countSkills()`
+- `expertise`: `ExpertiseType` (title, description, `sort_order`, `is_active`)
+- `profile`: `ProfileType` singleton (`id` always 1; name, photo, email, bio). Read with `getProfile()`, written with `upsertProfile()`. `Me` / `Description` fall back to hard-coded values when it is null
+- `work_experiences`: `WorkExperienceType` (role, company, logo, `started_at`, `ended_at` null = Present, `is_active`; a DB check enforces ended >= started)
+- Education and Contact are still hard-coded.
+- Images come from Supabase Storage (`.../storage/v1/object/public/assets/**`, allow-listed in `next.config.ts`). Seeded rows use root-relative paths under `public/assets/` instead. Uploads go through `app/admin/(dashboard)/upload/actions.ts`: `uploadImage` (folders projects, certifications, skills, work, profile; JPEG/PNG/WebP, 5 MB, no SVG) and `uploadPdf` (folder resumes, `%PDF-` magic bytes, 10 MB). Deleting a row does not delete its Storage file.
+- All tables have RLS on and no anon/authenticated grants (`db/migrations/manual/`). The site reads them only through Drizzle.
 
 ## 2. File Structure
 
@@ -73,7 +82,7 @@ zachgse-portfolio/
 │   │   └── project/[slug]/       # Single project (page.tsx, loading.tsx)
 │   ├── admin/                    # Admin area (noindex, no public chrome)
 │   │   ├── layout.tsx            # Admin metadata (title template, robots noindex)
-│   │   ├── (dashboard)/          # requireAdmin layout rendering AdminShell (same AppShell as the site; menu: Dashboard, Projects, Certifications): dashboard, projects/, certifications/ (list pages only; create/edit open in a modal), upload/; floating AI assistant button
+│   │   ├── (dashboard)/          # requireAdmin layout rendering AdminShell (same AppShell as the site; menu: Dashboard, Projects, Certifications, Resume, Skills, Expertise, About, Work Experience): dashboard, projects/, certifications/, resume/, skills/, expertise/, work/ (list pages only; create/edit open in a modal), about/ (single profile form), upload/; floating AI assistant button
 │   │   ├── actions.ts            # logout server action
 │   │   └── login/                # Login page, LoginForm (client), login server action
 │   └── api/
@@ -88,21 +97,21 @@ zachgse-portfolio/
 │   ├── assistant.ts              # Server-only: Gemini function-calling loop with write confirmation (runAssistant)
 │   └── mcp/server.ts             # Registers the admin-tools registry as MCP tools
 ├── components/
-│   ├── ui/                       # shadcn/ui components (button, dropdown-menu, dialog, chart, table, input); add more with `npx shadcn@latest add <name>`
-│   ├── admin/                    # Admin UI: AdminShell (admin links, email + logout footer), AssistantChat (floating assistant), ProjectForm, CertificationForm, ImageUploader; DataTable (TanStack Table v8, shadcn pattern) + ProjectsTable/CertificationsTable + RowActions dropdown; FormModal (reusable create/edit dialog)
+│   ├── ui/                       # shadcn/ui components (button, dropdown-menu, dialog, alert-dialog, chart, table, input); add more with `npx shadcn@latest add <name>`
+│   ├── admin/                    # Admin UI: AdminShell (admin links, email + logout footer), AssistantChat (floating assistant), ProjectForm, CertificationForm, ResumeForm, SkillForm, ExpertiseForm, WorkForm, AboutForm, ImageUploader, PdfUploader; DataTable (TanStack Table v8, shadcn pattern) + ProjectsTable/CertificationsTable/ResumeTable/SkillsTable/ExpertiseTable/WorkTable + RowActions dropdown (edit, toggle, delete with confirm, extra actions); actionErrors (server-only error mapping); FormModal (reusable create/edit dialog)
 │   ├── features/                 # Section-specific components
-│   │   ├── About/                # Certificate, Description, Education, Me, Work
+│   │   ├── About/                # Certificate, Description (server) + DescriptionView (client), Education, Me, Work (DB-backed: profile, work_experiences)
 │   │   ├── Achievement/          # AchievementContent
-│   │   ├── Home/                 # Banner, CareerStats (server) + CareerStatsView (client), Expertise, Skills
+│   │   ├── Home/                 # Banner, CareerStats (server) + CareerStatsView (client), Expertise (server) + ExpertiseView (client), Skills (DB-backed: skills, expertise)
 │   │   ├── Project/              # ProjectContent, ProjectSingleContent
 │   │   ├── Chatbot.tsx  Contact.tsx  SiteShell.tsx
 │   ├── reusable/                 # Button, Card, Error, Icon; Chat (shared chat UI for Chatbot + admin assistant: ChatWidget, ChatMessages, ChatBubble, ChatTyping, ChatInput); AppShell + Sidebar + Navbar (shared site/admin layout, driven by a NavItem[] list)
-│   └── skeleton/                 # Suspense fallbacks (About, Achievement, Career, ProjectAll, ProjectSingle)
+│   └── skeleton/                 # Suspense fallbacks (About, Achievement, Career, ProjectAll, ProjectSingle, SectionSkeleton)
 ├── db/                           # Owned by database-agent (Drizzle ORM)
 │   ├── schema.ts                 # Drizzle table definitions (source of truth for the data model)
 │   ├── index.ts                  # Server-only Drizzle client (DATABASE_URL)
 │   ├── validation.ts             # Zod insert/update schemas (drizzle-zod)
-│   ├── queries/                  # Server-only data access layer: list/get/count/create/update/setActive, typed errors, cache tags
+│   ├── queries/                  # Server-only data access layer: projects, certifications, resumes, skills, expertise, profile, work: list/get/count/create/update/setActive (delete only for resumes, skills, expertise, work), typed errors, cache tags
 │   └── migrations/               # SQL migrations generated by drizzle-kit (plus hand-written RLS/Storage SQL)
 ├── drizzle.config.ts             # drizzle-kit config (owned by database-agent)
 ├── supabase/                     # Owned by database-agent
