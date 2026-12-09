@@ -12,9 +12,12 @@ export const metadata: Metadata = {
 const Achievement = async({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) => {
     const { page } = await searchParams;
     return (
+        // Below lg: fills the viewport above the h-20 Navbar (100dvh - 5rem navbar - 1.5rem top
+        // padding - 1.5rem gap). -mb-14 trims the shell's pb-16 to 0.5rem so, with its mb-24,
+        // the page ends exactly at the viewport bottom and does not scroll.
         // lg+: same height as the sticky sidebar card (100dvh minus its p-6). -mb-18 trims the
         // shell's lg:pb-24 down to 1.5rem so the bottom edge lines up with the sidebar.
-        <Card className="h-full lg:h-[calc(100dvh-3rem)] lg:-mb-18 lg:flex lg:flex-col">
+        <Card className="h-[calc(100dvh-8rem)] -mb-14 lg:h-[calc(100dvh-3rem)] lg:-mb-18 flex flex-col">
             <Suspense fallback={<AchievementSkeleton/>}>
                 <AchievementContent page={page}/>
             </Suspense>
