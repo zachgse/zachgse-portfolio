@@ -30,13 +30,13 @@ const Home = () => {
       </div>
       {/* lg+: each card grows to share the column's height, with its content kept at the top */}
       <div className="flex flex-col gap-4 lg:w-1/3">
-        <Card className="lg:flex-1">
+        <Card>
           <Skills/>
         </Card>
-        <Card className="lg:flex-1">
+        <Card>
           <Expertise/>
         </Card>
-        <Card className="lg:flex-1">
+        <Card>
           <Contact/>
         </Card>
       </div>
