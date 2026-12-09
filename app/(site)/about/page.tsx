@@ -27,7 +27,8 @@ const About = () => {
                 <Card>
                     <Description/>
                 </Card>
-                <Card className="lg:flex-1">
+                {/* lg+: flex column so the Certifications list can fill the leftover height and clip what doesn't fit */}
+                <Card className="lg:flex-1 lg:flex lg:flex-col lg:min-h-0">
                     <Suspense fallback={<AboutSkeleton/>}>
                         <Certificate/>
                     </Suspense> 

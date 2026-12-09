@@ -5,17 +5,21 @@ import { Award, Calendar, ExternalLink } from "lucide-react";
 import { listCertifications } from "@/db/queries";
 
 const Certificate = async() => {
-    const certificates = await listCertifications({ limit: 2 })
+    // Fetch more than can fit; the list below shows only as many as fit the card's height.
+    const certificates = await listCertifications({ limit: 10 })
 
     return (
-        <div className="w-full flex flex-col gap-3">
+        <div className="w-full flex flex-col gap-3 lg:flex-1 lg:min-h-0">
             <div className="flex items-center gap-2">
                 <Award size={20}/>
                 <p className="font-bold text-2xl">Certifications</p>
             </div>
-            <div className="flex flex-col gap-4">
+            {/* lg+: the list takes the card's leftover height without adding any (basis-0, min-h-0).
+                Items that don't fit wrap into a second column, which overflow-hidden clips, so only whole items show.
+                Below lg there is no sidebar height to match, so show the first 3. */}
+            <div className="flex flex-col gap-8 lg:flex-1 lg:basis-0 lg:min-h-0 lg:flex-wrap lg:content-start lg:gap-x-8 lg:overflow-hidden max-lg:[&>*:nth-child(n+4)]:hidden">
                 {certificates.map((certificate) => (
-                <div key={certificate.id} className="w-full flex gap-4"> 
+                <div key={certificate.id} className="w-full flex gap-4">
                     <div className="flex flex-1 gap-4">
                         <img src={certificate.icon} alt={`${certificate.issuer} icon`} className="w-16 h-16"/>
                         <div className="flex flex-col gap-1">
@@ -35,7 +39,8 @@ const Certificate = async() => {
                     </a>
                 </div>
                 ))}
-
+            </div>
+            <div className="flex flex-col">
                 <Link href="/achievement" className="text-center text-info cursor-pointer text-sm hover:underline flex items-center justify-center gap-1">
                     <ExternalLink size={16}/>
                     Show all licenses and certifications
