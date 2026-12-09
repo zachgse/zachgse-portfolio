@@ -1,8 +1,6 @@
 import SiteShell from "@/components/features/SiteShell";
 import { getCurrentResume } from "@/db/queries";
-
-// Used until a resume row exists in the database.
-const FALLBACK_RESUME_URL = "/assets/pdf/Zach Estrella - Resume.pdf";
+import { FALLBACK_RESUME_URL } from "@/utils/site";
 
 export default async function SiteLayout({
   children,

@@ -5,6 +5,9 @@ const stripSlash = (url: string) => url.replace(/\/+$/, "");
 // NEXT_PUBLIC_SITE_URL (optional override), else the production domain. Never a preview host. No trailing slash.
 export const siteUrl = stripSlash(process.env.NEXT_PUBLIC_SITE_URL || "https://zachgse.vercel.app");
 
+// Used until a resume row exists in the database.
+export const FALLBACK_RESUME_URL = "/assets/pdf/Zach Estrella - Resume.pdf";
+
 export const siteName = "Zach Estrella";
 export const siteRole = "Software Engineer";
 export const siteDescription =

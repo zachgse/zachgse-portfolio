@@ -21,7 +21,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
     const project = await getProjectBySlug(slug);
-    if (!project) notFound();
+    // Do not call notFound() here: it aborts SSR of the route shell. The page component does it.
+    if (!project) return { title: "Zach Estrella | Page not found" };
 
     const base = pageMetadata({
         title: `Zach Estrella | ${project.name}`,
