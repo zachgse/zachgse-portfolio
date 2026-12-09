@@ -53,6 +53,11 @@ npm run db:migrate  # drizzle-kit: apply migrations (live DB: only with user app
 5. Resume, Skills, Expertise and Work use the same pattern. `RowActions` also takes optional `onDelete` (opens a confirm `AlertDialog`, `components/ui/alert-dialog.tsx`) and `extraActions` (e.g. Resume's "Set as current"). Their `remove*` actions hard-delete. Errors are mapped by the server-only `components/admin/actionErrors.ts`.
 6. About is a single form page (`AboutForm`), not a table: it saves the `profile` singleton with `upsertProfile`.
 
+### Admin dashboard (`/admin`)
+1. `app/admin/(dashboard)/page.tsx` (server) fetches every module's total (`{ includeInactive: true }`) and active count in one `Promise.all`. Resumes have no count query: it uses `listResumes()` and counts `is_active` rows as "current".
+2. `components/admin/DashboardStats.tsx` (client, for `react-countup`) renders them inside the site `Card`, in the same layout as the Home `CareerStatsView`: a gradient icon tile next to a CountUp number, then the label and an "N active" caption. Each tile links to its module.
+3. Each module has its own gradient (set in `DashboardStats`, not in the shared `Icon`, which only has 4) and the same lucide icon as the `AdminShell` menu. When you add a module, add a tile with a new color and icon. About has no tile (singleton).
+
 ### Data model (Supabase tables)
 - `projects`: `ProjectType` (name, slug, tags, description, images, preview/github URLs, `is_active`, `developed_at`)
 - `certifications`: `CertificationType` (title, issuer, url, icon, image, `is_active`, `achieved_at`)
@@ -82,7 +87,7 @@ zachgse-portfolio/
 │   │   └── project/[slug]/       # Single project (page.tsx, loading.tsx)
 │   ├── admin/                    # Admin area (noindex, no public chrome)
 │   │   ├── layout.tsx            # Admin metadata (title template, robots noindex)
-│   │   ├── (dashboard)/          # requireAdmin layout rendering AdminShell (same AppShell as the site; menu: Dashboard, Projects, Certifications, Resume, Skills, Expertise, About, Work Experience): dashboard, projects/, certifications/, resume/, skills/, expertise/, work/ (list pages only; create/edit open in a modal), about/ (single profile form), upload/; floating AI assistant button
+│   │   ├── (dashboard)/          # requireAdmin layout rendering AdminShell (same AppShell as the site; menu: Dashboard, Projects, Certifications, Resume, Skills, Expertise, About, Work Experience): dashboard (page.tsx: stat tiles for every module), projects/, certifications/, resume/, skills/, expertise/, work/ (list pages only; create/edit open in a modal), about/ (single profile form), upload/; floating AI assistant button
 │   │   ├── actions.ts            # logout server action
 │   │   └── login/                # Login page, LoginForm (client), login server action
 │   └── api/
@@ -98,7 +103,7 @@ zachgse-portfolio/
 │   └── mcp/server.ts             # Registers the admin-tools registry as MCP tools
 ├── components/
 │   ├── ui/                       # shadcn/ui components (button, dropdown-menu, dialog, alert-dialog, chart, table, input); add more with `npx shadcn@latest add <name>`
-│   ├── admin/                    # Admin UI: AdminShell (admin links, email + logout footer), AssistantChat (floating assistant), ProjectForm, CertificationForm, ResumeForm, SkillForm, ExpertiseForm, WorkForm, AboutForm, ImageUploader, PdfUploader; DataTable (TanStack Table v8, shadcn pattern) + ProjectsTable/CertificationsTable/ResumeTable/SkillsTable/ExpertiseTable/WorkTable + RowActions dropdown (edit, toggle, delete with confirm, extra actions); actionErrors (server-only error mapping); FormModal (reusable create/edit dialog)
+│   ├── admin/                    # Admin UI: AdminShell (admin links, email + logout footer), DashboardStats (dashboard stat tiles), AssistantChat (floating assistant), ProjectForm, CertificationForm, ResumeForm, SkillForm, ExpertiseForm, WorkForm, AboutForm, ImageUploader, PdfUploader; DataTable (TanStack Table v8, shadcn pattern) + ProjectsTable/CertificationsTable/ResumeTable/SkillsTable/ExpertiseTable/WorkTable + RowActions dropdown (edit, toggle, delete with confirm, extra actions); actionErrors (server-only error mapping); FormModal (reusable create/edit dialog)
 │   ├── features/                 # Section-specific components
 │   │   ├── About/                # Certificate, Description (server) + DescriptionView (client), Education, Me, Work (DB-backed: profile, work_experiences)
 │   │   ├── Achievement/          # AchievementContent
