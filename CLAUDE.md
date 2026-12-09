@@ -30,7 +30,7 @@ npm run db:migrate  # drizzle-kit: apply migrations (live DB: only with user app
 ```
 
 ### Environment (`.env`; see `.env.example`)
-`GOOGLE_GEMINI_API_KEY`, `GOOGLE_EMBEDDING_MODEL`, `GOOGLE_LLM_MODEL` (server-only), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`, and the server-only `DATABASE_URL` (Postgres connection for Drizzle), `ADMIN_EMAIL` and `ADMIN_API_TOKEN` (admin/API/MCP auth).
+`GOOGLE_GEMINI_API_KEY`, `GOOGLE_EMBEDDING_MODEL`, `GOOGLE_LLM_MODEL` (server-only), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`, and the server-only `DATABASE_URL` (Postgres connection for Drizzle), `ADMIN_EMAIL` and `ADMIN_API_TOKEN` (admin/API/MCP auth), and `VERCEL_ANALYTICS_TOKEN`, `VERCEL_PROJECT_ID`, optional `VERCEL_TEAM_ID` (server-only; admin analytics).
 
 ### How the chatbot works (RAG)
 1. `components/features/Chatbot.tsx` POSTs the user's message to `/api/google`.
@@ -57,6 +57,7 @@ npm run db:migrate  # drizzle-kit: apply migrations (live DB: only with user app
 1. `app/admin/(dashboard)/page.tsx` (server) fetches every module's total (`{ includeInactive: true }`) and active count in one `Promise.all`. Resumes have no count query: it uses `listResumes()` and counts `is_active` rows as "current".
 2. `components/admin/DashboardStats.tsx` (client, for `react-countup`) renders them inside the site `Card`, in the same layout as the Home `CareerStatsView`: a gradient icon tile next to a CountUp number, then the label and an "N active" caption. Each tile links to its module.
 3. Each module has its own gradient (set in `DashboardStats`, not in the shared `Icon`, which only has 4) and the same lucide icon as the `AdminShell` menu. When you add a module, add a tile with a new color and icon. About has no tile (singleton).
+4. Below the tiles, `AnalyticsPanel` (server, in `<Suspense>` with `AnalyticsSkeleton`) reads Vercel Web Analytics through `lib/analytics.ts` → `getAnalytics(range)` (official REST API `GET https://api.vercel.com/v1/query/web-analytics/visits/aggregate`, 6 parallel queries, `revalidate: 300`). `AnalyticsView` (client) renders KPI tiles with deltas against the previous period, a daily Recharts area chart, and top pages/referrers/countries/devices. The range is `?range=7d|30d` (the Hobby reporting window is 1 month). If the env vars are missing it shows a setup card, and a failed fetch shows an error card. "Visitors" is the sum of daily unique visitors. `@vercel/analytics` (`<Analytics />` in `app/layout.tsx`) only collects data.
 
 ### Data model (Supabase tables)
 - `projects`: `ProjectType` (name, slug, tags, description, images, preview/github URLs, `is_active`, `developed_at`)
@@ -100,10 +101,11 @@ zachgse-portfolio/
 │   ├── auth.ts                   # Server-only: getAdmin, requireAdmin, verifyApiToken, authorizeApiRequest
 │   ├── admin-tools.ts            # Server-only: shared tool registry (10 tools, read/write kind, zod shapes, handlers); used by MCP + assistant
 │   ├── assistant.ts              # Server-only: Gemini function-calling loop with write confirmation (runAssistant)
+│   ├── analytics.ts              # Server-only: Vercel Web Analytics API client + pure helpers (getAnalytics)
 │   └── mcp/server.ts             # Registers the admin-tools registry as MCP tools
 ├── components/
 │   ├── ui/                       # shadcn/ui components (button, dropdown-menu, dialog, alert-dialog, chart, table, input); add more with `npx shadcn@latest add <name>`
-│   ├── admin/                    # Admin UI: AdminShell (admin links, email + logout footer), DashboardStats (dashboard stat tiles), AssistantChat (floating assistant), ProjectForm, CertificationForm, ResumeForm, SkillForm, ExpertiseForm, WorkForm, AboutForm, ImageUploader, PdfUploader; DataTable (TanStack Table v8, shadcn pattern) + ProjectsTable/CertificationsTable/ResumeTable/SkillsTable/ExpertiseTable/WorkTable + RowActions dropdown (edit, toggle, delete with confirm, extra actions); actionErrors (server-only error mapping); FormModal (reusable create/edit dialog)
+│   ├── admin/                    # Admin UI: AdminShell (admin links, email + logout footer), DashboardStats (dashboard stat tiles), AnalyticsPanel (server) + AnalyticsView (client) (Vercel analytics section), AssistantChat (floating assistant), ProjectForm, CertificationForm, ResumeForm, SkillForm, ExpertiseForm, WorkForm, AboutForm, ImageUploader, PdfUploader; DataTable (TanStack Table v8, shadcn pattern) + ProjectsTable/CertificationsTable/ResumeTable/SkillsTable/ExpertiseTable/WorkTable + RowActions dropdown (edit, toggle, delete with confirm, extra actions); actionErrors (server-only error mapping); FormModal (reusable create/edit dialog)
 │   ├── features/                 # Section-specific components
 │   │   ├── About/                # Certificate, Description (server) + DescriptionView (client), Education, Me, Work (DB-backed: profile, work_experiences)
 │   │   ├── Achievement/          # AchievementContent

@@ -1,4 +1,8 @@
+import { Suspense } from "react"
 import type { Metadata } from "next"
+import { resolveRange } from "@/lib/analytics"
+import AnalyticsPanel from "@/components/admin/AnalyticsPanel"
+import AnalyticsSkeleton from "@/components/skeleton/AnalyticsSkeleton"
 import { requireAdmin } from "@/lib/auth"
 import {
     countCertifications,
@@ -12,8 +16,9 @@ import DashboardStats from "@/components/admin/DashboardStats"
 
 export const metadata: Metadata = { title: "Overview" }
 
-const AdminOverviewPage = async () => {
+const AdminOverviewPage = async ({ searchParams }: { searchParams: Promise<{ range?: string | string[] }> }) => {
     await requireAdmin()
+    const range = resolveRange((await searchParams).range)
     const all = { includeInactive: true }
     const [
         projects, activeProjects,
@@ -32,16 +37,21 @@ const AdminOverviewPage = async () => {
     ])
 
     return (
-        <DashboardStats
-            counts={{
-                projects: { total: projects, active: activeProjects },
-                certifications: { total: certs, active: activeCerts },
-                resumes: { total: resumes.length, active: resumes.filter((r) => r.is_active).length },
-                skills: { total: skills, active: activeSkills },
-                expertise: { total: expertise, active: activeExpertise },
-                work: { total: work, active: activeWork },
-            }}
-        />
+        <div className="flex flex-col gap-4">
+            <DashboardStats
+                counts={{
+                    projects: { total: projects, active: activeProjects },
+                    certifications: { total: certs, active: activeCerts },
+                    resumes: { total: resumes.length, active: resumes.filter((r) => r.is_active).length },
+                    skills: { total: skills, active: activeSkills },
+                    expertise: { total: expertise, active: activeExpertise },
+                    work: { total: work, active: activeWork },
+                }}
+            />
+            <Suspense key={range} fallback={<AnalyticsSkeleton />}>
+                <AnalyticsPanel range={range} />
+            </Suspense>
+        </div>
     )
 }
 
