@@ -5,10 +5,15 @@ import { createAdminSupabase, requireAdmin } from "@/lib/auth"
 import type { UploadResult } from "@/components/admin/types"
 
 const MAX_BYTES = 5 * 1024 * 1024
-const FOLDERS = ["projects", "certifications"] as const
+const MAX_PDF_BYTES = 10 * 1024 * 1024
+const FOLDERS = ["projects", "certifications", "skills", "work", "profile"] as const
+const PDF_FOLDERS = ["resumes"] as const
 const BUCKET = "assets"
 
 type Detected = { ext: "jpg" | "png" | "webp"; mime: string }
+
+const isPdf = (b: Uint8Array) =>
+    b.length >= 5 && [0x25, 0x50, 0x44, 0x46, 0x2d].every((v, i) => b[i] === v) // "%PDF-"
 
 // The real type comes from the file's magic bytes; the client-provided name and type are ignored.
 // SVG is rejected on purpose: it can carry scripts.
@@ -46,10 +51,33 @@ export const uploadImage = async (formData: FormData): Promise<UploadResult> => 
     const type = detectType(bytes)
     if (!type) return { error: "Unsupported file type. Use JPEG, PNG or WebP (SVG is not allowed)." }
 
-    const path = `${folder}/${new Date().getUTCFullYear()}/${randomUUID()}.${type.ext}`
+    return store(folder, type.ext, type.mime, bytes)
+}
+
+/** Uploads a resume PDF (magic bytes "%PDF-", up to 10 MB) to the "resumes" folder. */
+export const uploadPdf = async (formData: FormData): Promise<UploadResult> => {
+    await requireAdmin()
+
+    const folder = formData.get("folder")
+    const file = formData.get("file")
+    if (typeof folder !== "string" || !(PDF_FOLDERS as readonly string[]).includes(folder)) {
+        return { error: "Invalid upload folder" }
+    }
+    if (!(file instanceof File) || file.size === 0) return { error: "No file provided" }
+    if (file.size > MAX_PDF_BYTES) return { error: "PDF must be 10 MB or smaller" }
+
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    if (bytes.length > MAX_PDF_BYTES) return { error: "PDF must be 10 MB or smaller" }
+    if (!isPdf(bytes)) return { error: "Unsupported file type. Use a PDF." }
+
+    return store(folder, "pdf", "application/pdf", bytes)
+}
+
+const store = async (folder: string, ext: string, mime: string, bytes: Uint8Array): Promise<UploadResult> => {
+    const path = `${folder}/${new Date().getUTCFullYear()}/${randomUUID()}.${ext}`
     const supabase = await createAdminSupabase()
     const { error } = await supabase.storage.from(BUCKET).upload(path, bytes, {
-        contentType: type.mime,
+        contentType: mime,
         upsert: false,
     })
     if (error) {

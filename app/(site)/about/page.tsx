@@ -7,6 +7,7 @@ import Certificate from "@/components/features/About/Certificate";
 import Education from "@/components/features/About/Education";
 import Work from "@/components/features/About/Work";
 import AboutSkeleton from "@/components/skeleton/AboutSkeleton";
+import SectionSkeleton from "@/components/skeleton/SectionSkeleton";
 import { Suspense } from "react";
 
 export const metadata: Metadata = {
@@ -22,10 +23,14 @@ const About = () => {
         <div className="flex lg:flex-row flex-col gap-8 lg:min-h-[calc(100dvh-3rem)] lg:-mb-18">
             <div className="flex flex-col lg:w-2/3 gap-4"> 
                 <Card className="relative w-full h-60 !bg-black">
-                    <Me/>
+                    <Suspense fallback={null}>
+                        <Me/>
+                    </Suspense>
                 </Card>
                 <Card>
-                    <Description/>
+                    <Suspense fallback={<SectionSkeleton rows={1} rowClassName="h-16"/>}>
+                        <Description/>
+                    </Suspense>
                 </Card>
                 {/* lg+: flex column so the Certifications list can fill the leftover height and clip what doesn't fit */}
                 <Card className="lg:flex-1 lg:flex lg:flex-col lg:min-h-0">
@@ -39,7 +44,9 @@ const About = () => {
                     <Education/>
                 </Card>
                 <Card>
-                    <Work/>
+                    <Suspense fallback={<SectionSkeleton rows={1} rowClassName="h-16"/>}>
+                        <Work/>
+                    </Suspense>
                 </Card>
                 <Card>
                     <Contact/>

@@ -14,12 +14,12 @@ const links: NavItem[] = [
 ];
 
 // Public site chrome: the shared AppShell with the site's links, resume button and chatbot.
-const SiteShell = ({ children }: { children: React.ReactNode }) => (
+const SiteShell = ({ children, resumeUrl }: { children: React.ReactNode, resumeUrl: string }) => (
     <AppShell
         links={links}
         subtitle="Software Engineer"
         action={
-            <a href="../assets/pdf/Zach Estrella - Resume.pdf" target="_blank">
+            <a href={resumeUrl} target="_blank">
                 <Button type="primary">
                     <Download size={20}/>
                     Resume

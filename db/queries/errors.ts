@@ -110,6 +110,11 @@ export type ListOptions = { includeInactive?: boolean; limit?: number; offset?: 
  */
 export const PROJECTS_TAG = "projects";
 export const CERTIFICATIONS_TAG = "certifications";
+export const RESUMES_TAG = "resumes";
+export const SKILLS_TAG = "skills";
+export const EXPERTISE_TAG = "expertise";
+export const PROFILE_TAG = "profile";
+export const WORK_TAG = "work_experiences";
 /** Safety-net TTL (seconds) for cached public reads; writes invalidate by tag. */
 export const PUBLIC_REVALIDATE_SECONDS = 3600;
 

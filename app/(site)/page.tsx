@@ -5,6 +5,7 @@ import CareerStats from "@/components/features/Home/CareerStats";
 import Skills from "@/components/features/Home/Skills";
 import Expertise from "@/components/features/Home/Expertise";
 import CareerSkeleton from "@/components/skeleton/CareerSkeleton";
+import SectionSkeleton from "@/components/skeleton/SectionSkeleton";
 import { Suspense } from "react";
 import Contact from "@/components/features/Contact";
 
@@ -31,10 +32,14 @@ const Home = () => {
       {/* lg+: each card grows to share the column's height, with its content kept at the top */}
       <div className="flex flex-col gap-4 lg:w-1/3">
         <Card>
-          <Skills/>
+          <Suspense fallback={<SectionSkeleton rows={2} rowClassName="h-10"/>}>
+            <Skills/>
+          </Suspense>
         </Card>
         <Card>
-          <Expertise/>
+          <Suspense fallback={<SectionSkeleton rows={4} rowClassName="h-12"/>}>
+            <Expertise/>
+          </Suspense>
         </Card>
         <Card>
           <Contact/>

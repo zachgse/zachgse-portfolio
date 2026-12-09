@@ -4,7 +4,7 @@ import { useId, useRef, useState, useTransition } from "react"
 import { uploadImage } from "@/app/admin/(dashboard)/upload/actions"
 
 type Props = {
-    folder: "projects" | "certifications"
+    folder: "projects" | "certifications" | "skills" | "work" | "profile"
     label: string
     onUploaded: (url: string) => void
     disabled?: boolean

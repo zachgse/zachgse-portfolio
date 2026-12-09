@@ -29,7 +29,7 @@ const Stat = ({ number, icon, value, unit, label }: StatProps) => (
     </div>
 )
 
-const CareerStatsView = ({ certCount, projectCount }: { certCount: number, projectCount: number }) => {
+const CareerStatsView = ({ certCount, projectCount, skillCount }: { certCount: number, projectCount: number, skillCount: number }) => {
     return (
         <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
@@ -40,7 +40,7 @@ const CareerStatsView = ({ certCount, projectCount }: { certCount: number, proje
                 <Stat number={1} icon={<Clock size={24}/>} value={3} unit="yrs" label="Experience"/>
                 <Stat number={2} icon={<Award size={24}/>} value={certCount} label="Certificates"/>
                 <Stat number={3} icon={<Folder size={24}/>} value={projectCount} label="Projects"/>
-                <Stat number={4} icon={<Code size={24}/>} value={17} label="Technologies"/>
+                <Stat number={4} icon={<Code size={24}/>} value={skillCount} label="Technologies"/>
             </div>
         </div>
     )

@@ -1,8 +1,19 @@
 "use client"
 
-import { useTransition } from "react"
+import { useState, useTransition } from "react"
+import type { ReactNode } from "react"
 import { useRouter } from "next/navigation"
-import { Eye, EyeOff, Loader2, MoreHorizontal, Pencil } from "lucide-react"
+import { Eye, EyeOff, Loader2, MoreHorizontal, Pencil, Trash2 } from "lucide-react"
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import {
     DropdownMenu,
@@ -12,27 +23,67 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import type { ActionResult } from "./types"
+
+type ExtraAction = {
+    label: string
+    icon?: ReactNode
+    /** Runs in a transition; the table is refreshed afterwards. */
+    run: () => Promise<unknown>
+}
 
 type RowActionsProps = {
     id: number
     label: string
     onEdit: () => void
-    isActive: boolean
-    toggleActive: (formData: FormData) => Promise<void>
+    isActive?: boolean
+    toggleActive?: (formData: FormData) => Promise<void>
+    /** Optional: adds a Delete item that asks for confirmation first. */
+    onDelete?: (id: number) => Promise<ActionResult>
+    /** Optional: extra items shown after Edit (e.g. "Set as current"). */
+    extraActions?: ExtraAction[]
 }
 
-/** "⋯" menu for an admin table row: Edit, and Activate/Deactivate through a server action. */
-const RowActions = ({ id, label, onEdit, isActive, toggleActive }: RowActionsProps) => {
+/** "⋯" menu for an admin table row: Edit, extras, Activate/Deactivate through a server action, and optional Delete. */
+const RowActions = ({ id, label, onEdit, isActive = false, toggleActive, onDelete, extraActions }: RowActionsProps) => {
     const router = useRouter()
     const [pending, startTransition] = useTransition()
+    const [confirmOpen, setConfirmOpen] = useState(false)
+    const [deleteError, setDeleteError] = useState<string | null>(null)
 
     const onToggle = () => {
+        if (!toggleActive) return
         const formData = new FormData()
         formData.set("id", String(id))
         formData.set("active", String(!isActive))
         startTransition(async () => {
             await toggleActive(formData)
             router.refresh()
+        })
+    }
+
+    const onExtra = (action: ExtraAction) => {
+        startTransition(async () => {
+            await action.run()
+            router.refresh()
+        })
+    }
+
+    const confirmDelete = () => {
+        if (!onDelete) return
+        setDeleteError(null)
+        startTransition(async () => {
+            try {
+                const result = await onDelete(id)
+                if (result.ok) {
+                    setConfirmOpen(false)
+                    router.refresh()
+                } else {
+                    setDeleteError(result.formError ?? "Could not delete. Please try again.")
+                }
+            } catch {
+                setDeleteError("Could not delete. Please try again.")
+            }
         })
     }
 
@@ -50,23 +101,75 @@ const RowActions = ({ id, label, onEdit, isActive, toggleActive }: RowActionsPro
                         {pending ? <Loader2 className="animate-spin" /> : <MoreHorizontal />}
                     </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-40">
+                <DropdownMenuContent align="end" className="w-44">
                     <DropdownMenuLabel>Actions</DropdownMenuLabel>
                     <DropdownMenuItem onSelect={onEdit} className="cursor-pointer">
                         <Pencil />
                         Edit
                     </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                        variant={isActive ? "destructive" : "default"}
-                        onSelect={onToggle}
-                        className="cursor-pointer"
-                    >
-                        {isActive ? <EyeOff /> : <Eye />}
-                        {isActive ? "Deactivate" : "Activate"}
-                    </DropdownMenuItem>
+                    {extraActions?.map((action) => (
+                        <DropdownMenuItem key={action.label} onSelect={() => onExtra(action)} className="cursor-pointer">
+                            {action.icon}
+                            {action.label}
+                        </DropdownMenuItem>
+                    ))}
+                    {(toggleActive || onDelete) && <DropdownMenuSeparator />}
+                    {toggleActive && (
+                        <DropdownMenuItem
+                            variant={isActive ? "destructive" : "default"}
+                            onSelect={onToggle}
+                            className="cursor-pointer"
+                        >
+                            {isActive ? <EyeOff /> : <Eye />}
+                            {isActive ? "Deactivate" : "Activate"}
+                        </DropdownMenuItem>
+                    )}
+                    {onDelete && (
+                        <DropdownMenuItem
+                            variant="destructive"
+                            onSelect={() => {
+                                setDeleteError(null)
+                                setConfirmOpen(true)
+                            }}
+                            className="cursor-pointer"
+                        >
+                            <Trash2 />
+                            Delete
+                        </DropdownMenuItem>
+                    )}
                 </DropdownMenuContent>
             </DropdownMenu>
+
+            {onDelete && (
+                <AlertDialog open={confirmOpen} onOpenChange={(next) => !pending && setConfirmOpen(next)}>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Delete {label}?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This permanently removes it and cannot be undone.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        {deleteError && (
+                            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                                {deleteError}
+                            </p>
+                        )}
+                        <AlertDialogFooter>
+                            <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                                disabled={pending}
+                                onClick={(e) => {
+                                    e.preventDefault()
+                                    confirmDelete()
+                                }}
+                            >
+                                {pending && <span className="loading loading-spinner loading-xs" aria-hidden="true" />}
+                                {pending ? "Deleting" : "Delete"}
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            )}
         </div>
     )
 }
