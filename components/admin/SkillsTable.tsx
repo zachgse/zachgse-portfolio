@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import type { ColumnDef } from "@tanstack/react-table"
 import type { Skill } from "@/db/validation"
 import { removeSkill, toggleSkillActive } from "@/app/admin/(dashboard)/skills/actions"
@@ -97,6 +98,7 @@ const SkillsTable = ({ data }: { data: Skill[] }) => {
                                 : undefined
                         }
                         onSuccess={() => {
+                            toast.success(row ? "Skill updated" : "Skill created")
                             close()
                             router.refresh()
                         }}

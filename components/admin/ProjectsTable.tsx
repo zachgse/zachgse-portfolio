@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import type { ColumnDef } from "@tanstack/react-table"
 import type { Project } from "@/db/validation"
 import { toggleProjectActive } from "@/app/admin/(dashboard)/projects/actions"
@@ -98,6 +99,7 @@ const ProjectsTable = ({ data }: { data: Project[] }) => {
                                 : undefined
                         }
                         onSuccess={() => {
+                            toast.success(row ? "Project updated" : "Project created")
                             close()
                             router.refresh()
                         }}

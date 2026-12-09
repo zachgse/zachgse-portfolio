@@ -4,6 +4,7 @@ import { Award, Briefcase, FileText, Folder, LayoutDashboard, Lightbulb, UserRou
 import AppShell from "@/components/reusable/AppShell"
 import type { NavItem } from "@/components/reusable/Sidebar"
 import AssistantChat from "@/components/admin/AssistantChat"
+import { Toaster } from "@/components/ui/sonner"
 
 const links: NavItem[] = [
     { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -39,6 +40,7 @@ const AdminShell = ({ email, logout, children }: AdminShellProps) => (
         floating={<AssistantChat />}
     >
         {children}
+        <Toaster position="top-right" />
     </AppShell>
 )
 

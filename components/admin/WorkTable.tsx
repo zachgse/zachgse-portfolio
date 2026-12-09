@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import type { ColumnDef } from "@tanstack/react-table"
 import type { WorkExperience } from "@/db/validation"
 import { removeWorkExperience, toggleWorkExperienceActive } from "@/app/admin/(dashboard)/work/actions"
@@ -114,6 +115,7 @@ const WorkTable = ({ data }: { data: WorkExperience[] }) => {
                                 : undefined
                         }
                         onSuccess={() => {
+                            toast.success(row ? "Work entry updated" : "Work entry created")
                             close()
                             router.refresh()
                         }}

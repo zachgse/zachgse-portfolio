@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import type { ColumnDef } from "@tanstack/react-table"
 import type { Certification } from "@/db/validation"
 import { toggleCertificationActive } from "@/app/admin/(dashboard)/certifications/actions"
@@ -97,6 +98,7 @@ const CertificationsTable = ({ data }: { data: Certification[] }) => {
                                 : undefined
                         }
                         onSuccess={() => {
+                            toast.success(row ? "Certification updated" : "Certification created")
                             close()
                             router.refresh()
                         }}

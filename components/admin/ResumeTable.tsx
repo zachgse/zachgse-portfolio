@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import type { ColumnDef } from "@tanstack/react-table"
 import { CheckCircle2 } from "lucide-react"
 import type { Resume } from "@/db/validation"
@@ -77,6 +78,7 @@ const buildColumns = (onEdit: (row: Resume) => void): ColumnDef<Resume>[] => [
                                   label: "Set as current",
                                   icon: <CheckCircle2 />,
                                   run: () => setCurrentResumeAction(row.original.id),
+                                  successMessage: "Set as current resume",
                               },
                           ]
                 }
@@ -123,6 +125,7 @@ const ResumeTable = ({ data }: { data: Resume[] }) => {
                         id={row?.id ?? null}
                         initial={row ? { label: row.label, file_url: row.file_url, is_active: row.is_active } : undefined}
                         onSuccess={() => {
+                            toast.success(row ? "Resume updated" : "Resume uploaded")
                             close()
                             router.refresh()
                         }}

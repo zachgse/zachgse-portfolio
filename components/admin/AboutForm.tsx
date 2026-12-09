@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { useForm, useWatch } from "react-hook-form"
+import { toast } from "sonner"
 import { profileInsertSchema } from "@/db/validation"
 import { saveProfile } from "@/app/admin/(dashboard)/about/actions"
 import ImageUploader from "./ImageUploader"
@@ -19,7 +20,6 @@ const empty: AboutFormValues = { name: "", photo: "", email: "", bio: "" }
 
 const AboutForm = ({ initial }: { initial?: AboutFormValues }) => {
     const [formError, setFormError] = useState<string | null>(null)
-    const [saved, setSaved] = useState(false)
     const [pending, startTransition] = useTransition()
 
     const {
@@ -37,13 +37,19 @@ const AboutForm = ({ initial }: { initial?: AboutFormValues }) => {
 
     const onSubmit = handleSubmit((values) => {
         setFormError(null)
-        setSaved(false)
         startTransition(async () => {
-            const result = await saveProfile(values)
-            if (result.ok) {
-                setSaved(true)
+            let result: Awaited<ReturnType<typeof saveProfile>>
+            try {
+                result = await saveProfile(values)
+            } catch {
+                toast.error("Could not save profile")
                 return
             }
+            if (result.ok) {
+                toast.success("Profile saved")
+                return
+            }
+            toast.error(result.formError ?? "Please fix the errors and try again")
             setFormError(result.formError ?? null)
             Object.entries(result.fieldErrors ?? {}).forEach(([field, messages]) =>
                 setError(field as keyof AboutFormValues, { message: messages[0] }),
@@ -54,16 +60,10 @@ const AboutForm = ({ initial }: { initial?: AboutFormValues }) => {
     return (
         <form
             onSubmit={onSubmit}
-            onChange={() => setSaved(false)}
             noValidate
             className="flex max-w-2xl flex-col gap-5 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6 dark:border-gray-700 dark:bg-[#232323]"
         >
             <FormAlert message={formError} />
-            {saved && (
-                <div role="status" className="alert alert-success alert-soft text-sm">
-                    Saved
-                </div>
-            )}
 
             <Field id="name" label="Name" error={errors.name}>
                 <input id="name" type="text" maxLength={120} className={inputClass} disabled={pending} {...register("name")} />
@@ -78,7 +78,6 @@ const AboutForm = ({ initial }: { initial?: AboutFormValues }) => {
                     label="Upload photo"
                     disabled={pending}
                     onUploaded={(url) => {
-                        setSaved(false)
                         setValue("photo", url, { shouldDirty: true, shouldValidate: true })
                     }}
                 />

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react"
 import type { ReactNode } from "react"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import { Eye, EyeOff, Loader2, MoreHorizontal, Pencil, Trash2 } from "lucide-react"
 import {
     AlertDialog,
@@ -30,6 +31,8 @@ type ExtraAction = {
     icon?: ReactNode
     /** Runs in a transition; the table is refreshed afterwards. */
     run: () => Promise<unknown>
+    /** Toast shown when `run` succeeds. Defaults to "<label> done". */
+    successMessage?: string
 }
 
 type RowActionsProps = {
@@ -57,14 +60,30 @@ const RowActions = ({ id, label, onEdit, isActive = false, toggleActive, onDelet
         formData.set("id", String(id))
         formData.set("active", String(!isActive))
         startTransition(async () => {
-            await toggleActive(formData)
-            router.refresh()
+            try {
+                await toggleActive(formData)
+                toast.success(`${label} ${isActive ? "deactivated" : "activated"}`)
+                router.refresh()
+            } catch {
+                toast.error(`Could not ${isActive ? "deactivate" : "activate"} ${label}`)
+            }
         })
     }
 
     const onExtra = (action: ExtraAction) => {
         startTransition(async () => {
-            await action.run()
+            try {
+                const result = await action.run()
+                const res = (typeof result === "object" && result !== null ? result : {}) as { ok?: unknown; formError?: unknown }
+                const failed = res.ok === false || (res.ok === undefined && Boolean(res.formError))
+                if (failed) {
+                    toast.error(typeof res.formError === "string" && res.formError ? res.formError : "Something went wrong")
+                } else {
+                    toast.success(action.successMessage ?? `${action.label} done`)
+                }
+            } catch {
+                toast.error("Something went wrong")
+            }
             router.refresh()
         })
     }
@@ -77,6 +96,7 @@ const RowActions = ({ id, label, onEdit, isActive = false, toggleActive, onDelet
                 const result = await onDelete(id)
                 if (result.ok) {
                     setConfirmOpen(false)
+                    toast.success(`${label} deleted`)
                     router.refresh()
                 } else {
                     setDeleteError(result.formError ?? "Could not delete. Please try again.")

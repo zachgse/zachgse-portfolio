@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import type { ColumnDef } from "@tanstack/react-table"
 import type { Expertise } from "@/db/validation"
 import { removeExpertise, toggleExpertiseActive } from "@/app/admin/(dashboard)/expertise/actions"
@@ -93,6 +94,7 @@ const ExpertiseTable = ({ data }: { data: Expertise[] }) => {
                                 : undefined
                         }
                         onSuccess={() => {
+                            toast.success(row ? "Expertise updated" : "Expertise created")
                             close()
                             router.refresh()
                         }}
