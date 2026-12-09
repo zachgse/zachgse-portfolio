@@ -1,23 +1,25 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Book, Images, TvMinimalPlay } from "lucide-react";
 import { ProjectType } from "@/utils/types";
 import Button from "@/components/reusable/Button";
 import { FaGithub } from "react-icons/fa";
+import { canOptimizeImage } from "@/utils/site";
 
 const ProjectSingleContent = ({project}:{project:ProjectType|null}) => {
     return (
         <>
-            <Link href="/project">
+            <Link href="/project" aria-label="Back to projects">
                 <ArrowLeft size={20}/>
             </Link>
             <div className="flex md:flex-row flex-col gap-2">
                 <div className="flex items-center gap-2">
                     <Book size={20}/>
-                    <p className="font-bold text-2xl">{project?.name}</p>
+                    <h1 className="font-bold text-2xl">{project?.name}</h1>
                 </div>
                 <div className="md:ms-auto flex gap-2">
                     {project?.preview_url && (
-                    <a href={project.preview_url} target="_blank">
+                    <a href={project.preview_url} target="_blank" rel="noopener noreferrer">
                         <Button type="primary">
                             <TvMinimalPlay size={16}/>
                             Preview
@@ -25,7 +27,7 @@ const ProjectSingleContent = ({project}:{project:ProjectType|null}) => {
                     </a>
                     )}
                     {project?.github_url && (
-                        <a href={project.github_url} target="_blank">
+                        <a href={project.github_url} target="_blank" rel="noopener noreferrer">
                             <Button type="secondary" className="h-10 px-4">
                                 <FaGithub size={16}/>
                                 Github
@@ -44,11 +46,21 @@ const ProjectSingleContent = ({project}:{project:ProjectType|null}) => {
             <p>{project?.description}</p>
             <div className="flex items-center gap-2">
                 <Images size={20}/>
-                <p className="font-bold text-2xl">Images</p>
+                <h2 className="font-bold text-2xl">Images</h2>
             </div>
             <div className="flex flex-wrap gap-4">
                 {project?.images.map((image:{url:string},index:number) => (
-                    <img key={index} src={image.url} alt={`${project.name} image ${index+1} preview`} className="w-full h-full"/>
+                    <Image
+                        key={index}
+                        src={image.url}
+                        alt={`${project.name} image ${index+1} preview`}
+                        width={1600}
+                        height={900}
+                        sizes="(min-width: 1024px) 66vw, 100vw"
+                        className="w-full h-auto"
+                        priority={index === 0}
+                        unoptimized={!canOptimizeImage(image.url)}
+                    />
                 ))}
             </div>
         </>

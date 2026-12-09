@@ -1,5 +1,7 @@
 import clsx from "clsx";
+import Image from "next/image";
 import Link from "next/link";
+import { canOptimizeImage } from "@/utils/site";
 import Button from "@/components/reusable/Button";
 import { formatDate } from "@/utils/helper";
 import { Award, Calendar, ExternalLink } from "lucide-react";
@@ -49,7 +51,7 @@ const AchievementContent = async({ page: rawPage }: { page?: string | string[] }
         <div className="w-full flex-1 min-h-0 flex flex-col gap-3">
             <div className="flex items-center gap-2">
                 <Award size={20}/>
-                <p className="font-bold text-2xl">Licenses & Certifications</p>
+                <h1 className="font-bold text-2xl">Licenses & Certifications</h1>
             </div>
             
             {/* 2 columns below lg, 4 at lg+, always 2 rows that share the card's fixed height.
@@ -64,11 +66,11 @@ const AchievementContent = async({ page: rawPage }: { page?: string | string[] }
                         inLg ? "lg:grid" : "lg:hidden",
                     )}>
                         <div className="border border-gray-300 dark:border-[#212121] relative overflow-hidden rounded-lg min-h-0 mb-1">
-                            <img src={achievement.image} alt={`${achievement.title} certificate preview`} loading="lazy" className="absolute inset-0 w-full h-full object-cover rounded-lg"/>
+                            <Image src={achievement.image} alt={`${achievement.title} certificate preview`} fill sizes="(min-width: 1024px) 20vw, 45vw" className="object-cover rounded-lg" unoptimized={!canOptimizeImage(achievement.image)}/>
 
                             <div className="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                             <div className="absolute bottom-2 inset-x-0 flex items-center justify-center text-white px-3 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                <Link href={achievement.url} target="_blank">
+                                <Link href={achievement.url} target="_blank" rel="noopener noreferrer">
                                     <Button type="tertiary" className="w-fit">
                                         <ExternalLink size={12}/>
                                         Show Credential

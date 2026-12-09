@@ -3,11 +3,13 @@ import ProjectContent from "@/components/features/Project/ProjectContent";
 import Card from "@/components/reusable/Card";
 import { Suspense } from "react";
 import ProjectAllSkeleton from "@/components/skeleton/ProjectAllSkeleton";
+import { pageMetadata } from "@/utils/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
     title: "Zach Estrella | Projects",
-    description: "Project section of Zach's Portfolio",
-}; 
+    description: "Browse the web and AI-powered projects built by Zach Estrella, with tech stacks, screenshots, live previews and source code links.",
+    path: "/project",
+});
 
 const Project = async({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) => {
     const { page } = await searchParams;

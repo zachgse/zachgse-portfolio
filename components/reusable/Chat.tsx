@@ -17,11 +17,13 @@ type ChatWidgetProps = {
     footer?: ReactNode
     /** Extra icon buttons shown next to the close button. */
     actions?: ReactNode
+    /** Called when the panel opens or closes (e.g. to load the chat body on first open). */
+    onOpenChange?: (open: boolean) => void
     children: ReactNode
 }
 
 /** Floating chat button with its popup panel. The panel stays mounted while closed, so state inside it survives toggling. */
-export const ChatWidget = ({ label, icon, footer, actions, children }: ChatWidgetProps) => {
+export const ChatWidget = ({ label, icon, footer, actions, onOpenChange, children }: ChatWidgetProps) => {
     const [isOpen, setIsOpen] = useState(false)
     const panelId = useId()
     const rootRef = useRef<HTMLDivElement>(null)
@@ -51,7 +53,10 @@ export const ChatWidget = ({ label, icon, footer, actions, children }: ChatWidge
                 aria-label={isOpen ? `Close ${label}` : `Open ${label}`}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
-                onClick={() => setIsOpen((prev) => !prev)}
+                onClick={() => {
+                    setIsOpen(!isOpen)
+                    onOpenChange?.(!isOpen)
+                }}
                 className="bg-info text-white rounded-full h-12 w-12 flex items-center justify-center cursor-pointer"
             >
                 {icon}

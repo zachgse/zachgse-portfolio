@@ -34,7 +34,7 @@ const CareerStatsView = ({ certCount, projectCount, skillCount }: { certCount: n
         <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
                 <ChartSpline size={20}/>
-                <p className="font-bold text-2xl">Career Stats</p>
+                <h2 className="font-bold text-2xl">Career Stats</h2>
             </div>
             <div className="grid grid-cols-4 gap-4 lg:gap-2 2xl:gap-4">
                 <Stat number={1} icon={<Clock size={24}/>} value={3} unit="yrs" label="Experience"/>

@@ -30,7 +30,7 @@ npm run db:migrate  # drizzle-kit: apply migrations (live DB: only with user app
 ```
 
 ### Environment (`.env`; see `.env.example`)
-`GOOGLE_GEMINI_API_KEY`, `GOOGLE_EMBEDDING_MODEL`, `GOOGLE_LLM_MODEL` (server-only), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`, and the server-only `DATABASE_URL` (Postgres connection for Drizzle), `ADMIN_EMAIL` and `ADMIN_API_TOKEN` (admin/API/MCP auth), and `VERCEL_ANALYTICS_TOKEN`, `VERCEL_PROJECT_ID`, optional `VERCEL_TEAM_ID` (server-only; admin analytics).
+`GOOGLE_GEMINI_API_KEY`, `GOOGLE_EMBEDDING_MODEL`, `GOOGLE_LLM_MODEL` (server-only), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`, optional `NEXT_PUBLIC_SITE_URL` (overrides the production URL used for canonicals and the sitemap), and the server-only `DATABASE_URL` (Postgres connection for Drizzle), `ADMIN_EMAIL` and `ADMIN_API_TOKEN` (admin/API/MCP auth), and `VERCEL_ANALYTICS_TOKEN`, `VERCEL_PROJECT_ID`, optional `VERCEL_TEAM_ID` (server-only; admin analytics).
 
 ### How the chatbot works (RAG)
 1. `components/features/Chatbot.tsx` POSTs the user's message to `/api/google`.
@@ -76,7 +76,9 @@ npm run db:migrate  # drizzle-kit: apply migrations (live DB: only with user app
 ```
 zachgse-portfolio/
 ├── app/                          # Next.js App Router
-│   ├── layout.tsx                # Root shell only: fonts, globals.css, Providers, background
+│   ├── layout.tsx                # Root shell: fonts, globals.css, Providers, background, site-wide SEO metadata + Person JSON-LD
+│   ├── robots.ts  sitemap.ts     # robots.txt (disallows /admin, /api) and sitemap.xml (static routes + active projects)
+│   ├── opengraph-image.tsx       # Default 1200x630 share image (next/og)
 │   ├── providers.tsx             # next-themes ThemeProvider (client)
 │   ├── globals.css               # Tailwind v4 + DaisyUI
 │   ├── (site)/                   # Public site (route group; URLs have no "(site)")
@@ -85,7 +87,7 @@ zachgse-portfolio/
 │   │   ├── about/page.tsx        # About: Me, Description, Certificate, Education, Work
 │   │   ├── achievement/page.tsx  # Certifications list (server-rendered, ?page=N pagination)
 │   │   ├── project/page.tsx      # All projects
-│   │   └── project/[slug]/       # Single project (page.tsx, loading.tsx)
+│   │   └── project/[slug]/       # Single project (page.tsx; SSG via generateStaticParams, notFound() for unknown slugs; no loading.tsx, or 404s become soft 200s)
 │   ├── admin/                    # Admin area (noindex, no public chrome)
 │   │   ├── layout.tsx            # Admin metadata (title template, robots noindex)
 │   │   ├── (dashboard)/          # requireAdmin layout rendering AdminShell (same AppShell as the site; menu: Dashboard, Projects, Certifications, Resume, Skills, Expertise, About, Work Experience): dashboard (page.tsx: stat tiles for every module), projects/, certifications/, resume/, skills/, expertise/, work/ (list pages only; create/edit open in a modal), about/ (single profile form), upload/; floating AI assistant button
@@ -111,7 +113,7 @@ zachgse-portfolio/
 │   │   ├── Achievement/          # AchievementContent
 │   │   ├── Home/                 # Banner, CareerStats (server) + CareerStatsView (client), Expertise (server) + ExpertiseView (client), Skills (DB-backed: skills, expertise)
 │   │   ├── Project/              # ProjectContent, ProjectSingleContent
-│   │   ├── Chatbot.tsx  Contact.tsx  SiteShell.tsx
+│   │   ├── Chatbot.tsx (launcher; lazy-loads ChatbotPanel.tsx on first open)  Contact.tsx  SiteShell.tsx
 │   ├── reusable/                 # Button, Card, Error, Icon; Chat (shared chat UI for Chatbot + admin assistant: ChatWidget, ChatMessages, ChatBubble, ChatTyping, ChatInput); AppShell + Sidebar + Navbar (shared site/admin layout, driven by a NavItem[] list)
 │   └── skeleton/                 # Suspense fallbacks (About, Achievement, Career, ProjectAll, ProjectSingle, SectionSkeleton)
 ├── db/                           # Owned by database-agent (Drizzle ORM)
@@ -127,6 +129,7 @@ zachgse-portfolio/
 ├── utils/
 │   ├── chat.ts                   # RAG: keyword router, cosine similarity, context builder
 │   ├── helper.ts                 # formatDate, formatMessage
+│   ├── site.ts                   # siteUrl (NEXT_PUBLIC_SITE_URL or https://zachgse.vercel.app), site constants, pageMetadata(), canOptimizeImage()
 │   └── types.ts                  # ProjectType, CertificationType, Chat
 ├── public/assets/{img,pdf}/      # Static images and resume PDF
 ├── data.json                     # RAG knowledge base: { type, text, embeddings[] }
@@ -144,14 +147,14 @@ zachgse-portfolio/
   - Path alias `@/*` points to the repo root.
   - Server Components are the default; add `"use client"` only when it is needed.
   - Async server data goes inside `<Suspense>` with a `components/skeleton/*` fallback.
-  - Page titles follow `Zach Estrella | <Section>`.
+  - Page titles follow `Zach Estrella | <Section>`. Public pages build metadata with `pageMetadata()` from `utils/site.ts` (canonical, OG, Twitter, default share image), have exactly one `<h1>`, and use `<h2>` for section titles.
   - Every UI change supports dark mode (`dark:` classes).
   - Shared types go in `utils/types.ts`; helpers go in `utils/helper.ts`.
 - **Security:** never read, print, or commit `.env`. Gemini keys stay server-side (`app/api/**`). Never call the real Gemini or Supabase APIs from tests.
 - **Version control:** only the orchestrator (the main Claude session) runs git write commands, and only when the user asks. Commit messages are short and imperative ("Add …", "Update …").
 - **Scope:** make the requested change and nothing else. Report problems you notice instead of fixing them silently.
 - **shadcn/ui and DaisyUI share `app/globals.css`.** shadcn's raw CSS variables are prefixed `--ui-*` (`--ui-border`, `--ui-primary`, …) because DaisyUI already uses names like `--border` (a 1px width). When `shadcn add` writes new variables to `globals.css`, or a component references `var(--<token>)`, rename it to `--ui-<token>`. shadcn's radius overrides and global base styles are left out on purpose so the public site keeps its look. Use shadcn components on the admin side; the public site stays on DaisyUI/Tailwind.
-- **Known caveat:** `Chatbot.tsx` (a client component) imports `utils/chat.ts`, which imports `data.json` with its embeddings. That can bloat the client bundle. Check this before you change either file.
+- **Known caveat:** `utils/chat.ts` imports `data.json` (about 500 KB of embeddings). Only `app/api/google/route.ts` imports it, so it stays on the server. Never import `utils/chat.ts` from a client component.
 
 ## 4. Agents
 

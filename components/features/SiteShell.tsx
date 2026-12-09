@@ -19,7 +19,7 @@ const SiteShell = ({ children, resumeUrl }: { children: React.ReactNode, resumeU
         links={links}
         subtitle="Software Engineer"
         action={
-            <a href={resumeUrl} target="_blank">
+            <a href={resumeUrl} target="_blank" rel="noopener noreferrer">
                 <Button type="primary">
                     <Download size={20}/>
                     Resume
@@ -27,7 +27,7 @@ const SiteShell = ({ children, resumeUrl }: { children: React.ReactNode, resumeU
             </a>
         }
         footer={
-            <p className="text-xs text-gray-500 dark:text-white">
+            <p className="text-xs text-gray-500 dark:text-white" suppressHydrationWarning>
                 Built by Zach Estrella © {new Date().getFullYear()} All rights reserved
             </p>
         }

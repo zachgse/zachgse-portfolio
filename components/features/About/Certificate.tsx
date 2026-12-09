@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import { canOptimizeImage } from "@/utils/site";
 import Button from "@/components/reusable/Button";
 import { formatDate } from "@/utils/helper";
 import { Award, Calendar, ExternalLink } from "lucide-react";
@@ -12,7 +14,7 @@ const Certificate = async() => {
         <div className="w-full flex flex-col gap-3 lg:flex-1 lg:min-h-0">
             <div className="flex items-center gap-2">
                 <Award size={20}/>
-                <p className="font-bold text-2xl">Certifications</p>
+                <h2 className="font-bold text-2xl">Certifications</h2>
             </div>
             {/* lg+: the list takes the card's leftover height without adding any (basis-0, min-h-0).
                 Items that don't fit wrap into a second column, which overflow-hidden clips, so only whole items show.
@@ -21,7 +23,7 @@ const Certificate = async() => {
                 {certificates.map((certificate) => (
                 <div key={certificate.id} className="w-full flex gap-4">
                     <div className="flex flex-1 gap-4">
-                        <img src={certificate.icon} alt={`${certificate.issuer} icon`} className="w-16 h-16"/>
+                        <Image src={certificate.icon} alt={`${certificate.issuer} icon`} width={64} height={64} sizes="64px" className="w-16 h-16" unoptimized={!canOptimizeImage(certificate.icon)}/>
                         <div className="flex flex-col gap-1">
                             <p className="font-semibold">{certificate.title}</p>
                             <p className="text-xs font-semibold">{certificate.issuer}</p>

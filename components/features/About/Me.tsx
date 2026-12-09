@@ -3,6 +3,7 @@ import GradPic from "@/public/assets/img/grad.png"
 import Button from "@/components/reusable/Button";
 import { getProfile } from "@/db/queries";
 import { Send } from "lucide-react";
+import { canOptimizeImage } from "@/utils/site";
 
 // Used until the profile row exists in the database.
 const FALLBACK_NAME = "Zach Estrella";
@@ -24,7 +25,8 @@ const Me = async() => {
                         width={160}
                         height={160}
                         className="w-full h-full object-cover object-top scale-200 origin-top rounded-full border-2 border-white"
-                        loading="eager"/>
+                        loading="eager"
+                        unoptimized={!canOptimizeImage(profile.photo)}/>
                 ) : (
                     <Image src={GradPic}
                         alt={name}
@@ -33,7 +35,7 @@ const Me = async() => {
                 )}
             </div>
             <div className="absolute md:bottom-10 bottom-6 md:left-56 left-44 flex flex-col gap-2">
-                <p className="font-bold text-2xl">{name}</p>
+                <h1 className="font-bold text-2xl">{name}</h1>
                 <a href={`mailto:${email}`}>
                     <Button type="primary">
                         <Send size={16}/>

@@ -9,11 +9,13 @@ import Work from "@/components/features/About/Work";
 import AboutSkeleton from "@/components/skeleton/AboutSkeleton";
 import SectionSkeleton from "@/components/skeleton/SectionSkeleton";
 import { Suspense } from "react";
+import { pageMetadata } from "@/utils/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
     title: "Zach Estrella | About",
-    description: "About section of Zach's Portfolio",
-};  
+    description: "Learn about Zach Estrella: a software engineer with backend, frontend and AI integration experience, his education, work history and certifications.",
+    path: "/about",
+});
 
 const About = () => {
     return (

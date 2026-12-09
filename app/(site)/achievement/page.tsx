@@ -3,11 +3,13 @@ import type { Metadata } from "next";
 import Card from "@/components/reusable/Card";
 import AchievementContent from "@/components/features/Achievement/AchievementContent";
 import AchievementSkeleton from "@/components/skeleton/AchievementSkeleton";
+import { pageMetadata } from "@/utils/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
     title: "Zach Estrella | Achievements",
-    description: "Achievement section of Zach's Portfolio",
-}; 
+    description: "Licenses and certifications earned by Zach Estrella, with issuers, dates and links to verify each credential.",
+    path: "/achievement",
+});
 
 const Achievement = async({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) => {
     const { page } = await searchParams;

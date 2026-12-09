@@ -10,7 +10,7 @@ const DescriptionView = ({ bio }: { bio: string }) => {
         <div className="w-full flex flex-col gap-3">
             <div className="flex items-center gap-2">
                 <UserRound size={20}/>
-                <p className="font-bold text-2xl">About</p>
+                <h2 className="font-bold text-2xl">About</h2>
             </div>
             <p className={clsx(!expanded && "lg:line-clamp-3 line-clamp-6")}>
                 {bio}

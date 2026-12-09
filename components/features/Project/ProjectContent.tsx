@@ -25,7 +25,7 @@ const ProjectContent = async({ page: rawPage }: { page?: string | string[] }) =>
         <div className="w-full flex-1 flex flex-col gap-3">
             <div className="flex items-center gap-2">
                 <Folder size={20}/>
-                <p className="font-bold text-2xl">Projects</p>
+                <h1 className="font-bold text-2xl">Projects</h1>
             </div>
             <div className="grid md:grid-cols-3 md:auto-rows-fr grid-cols-2 gap-4">
                 {projects.map((project) => (

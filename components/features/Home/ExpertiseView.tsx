@@ -11,7 +11,7 @@ const ExpertiseView = ({ items }: { items: Item[] }) => {
         <div className="w-full flex flex-col gap-3">
             <div className="flex items-center gap-2">
                 <Star size={20}/>
-                <p className="font-bold text-2xl">Expertise</p>
+                <h2 className="font-bold text-2xl">Expertise</h2>
             </div>
             <div>
                 {items.length === 0 && <p className="text-sm">No expertise to show yet.</p>}

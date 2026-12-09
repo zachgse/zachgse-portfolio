@@ -1,25 +1,48 @@
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import Card from "@/components/reusable/Card";
-import Error from "@/components/reusable/Error";
 import ProjectSingleContent from "@/components/features/Project/ProjectSingleContent";
-import { getProjectBySlug } from "@/db/queries";
+import { getProjectBySlug, listProjects } from "@/db/queries";
+import { pageMetadata, truncate } from "@/utils/site";
 
-export async function generateMetadata(
-    { params }: { params: Promise<{ slug: string }> }
-): Promise<Metadata> {
-    const {slug} = await params;
-    const format = slug.charAt(0).toUpperCase() + slug.slice(1);
+type Props = { params: Promise<{ slug: string }> };
+
+// Pre-render every active project. New projects added later still render on demand (dynamicParams default).
+export async function generateStaticParams() {
+    try {
+        const projects = await listProjects();
+        return projects.map((project) => ({ slug: project.slug }));
+    } catch (error) {
+        console.error("generateStaticParams: could not load projects", error);
+        return [];
+    }
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { slug } = await params;
+    const project = await getProjectBySlug(slug);
+    if (!project) notFound();
+
+    const base = pageMetadata({
+        title: `Zach Estrella | ${project.name}`,
+        description: truncate(project.description, 160),
+        path: `/project/${project.slug}`,
+    });
+    const image = project.images[0]?.url;
+    if (!image) return base; // keeps the default social image from pageMetadata
+
     return {
-        title: `Zach Estrella | ${format}`,
-        description: `Project description of ${format} project`,
+        ...base,
+        openGraph: { ...base.openGraph, images: [{ url: image, alt: `${project.name} preview` }] },
+        twitter: { ...base.twitter, images: [image] },
     };
 }
 
-const ProjectSlug = async({ params }: { params: Promise<{ slug: string }> }) => {
+const ProjectSlug = async({ params }: Props) => {
     const {slug} = await params;
     const project = await getProjectBySlug(slug);
 
-    if (!project) return <Error/>
+    if (!project) notFound();
 
     return (
         <Card className="w-full flex flex-col gap-3">
