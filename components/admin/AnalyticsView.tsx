@@ -117,7 +117,7 @@ const AnalyticsView = ({ range, data }: { range: AnalyticsRange; data: Analytics
                         <Kpi icon={Eye} gradient="from-[#0077b6] to-[#b6dce3]" label="Page views"
                             value={data.totals.pageviews}
                             change={delta(data.totals.pageviews, data.previous?.pageviews)} />
-                        <Kpi icon={Users} gradient="from-[#7b2ff7] to-[#d5b8ff]" label="Visitors"
+                        <Kpi icon={Users} gradient="from-[#7b2ff7] to-[#d5b8ff]" label="Daily visitors"
                             value={data.totals.visitors}
                             change={delta(data.totals.visitors, data.previous?.visitors)} />
                     </div>
