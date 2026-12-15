@@ -69,6 +69,35 @@ function findPgError(err: unknown): PgErrorShape | null {
 }
 
 /**
+ * Runs a DB call and retries it when it fails with a statement timeout (Postgres code 57014).
+ * The first query on a fresh pooled connection is sometimes cancelled, or simply hangs, when the
+ * Supabase pooler is cold. A cancelled statement is rolled back, so a retry is safe.
+ * During `next build` (reads only, no writes) an attempt that takes over 6 s is abandoned and
+ * retried too, so one hung query cannot push a page past the 60 s prerender limit.
+ */
+const IS_BUILD = process.env.NEXT_PHASE === "phase-production-build";
+
+export async function retryOnTimeout<T>(fn: () => Promise<T>, attempts = 8): Promise<T> {
+    for (let i = 1; ; i++) {
+        try {
+            if (!IS_BUILD) return await fn();
+            let timer: ReturnType<typeof setTimeout> | undefined;
+            const stalled = new Promise<never>((_, reject) => {
+                timer = setTimeout(() => reject(Object.assign(new Error("query stalled"), { code: "57014" })), 6_000);
+            });
+            try {
+                return await Promise.race([fn(), stalled]);
+            } finally {
+                clearTimeout(timer);
+            }
+        } catch (err) {
+            if (i >= attempts || findPgError(err)?.code !== "57014") throw err;
+            await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+    }
+}
+
+/**
  * Normalise any error thrown while talking to the DB. Our own typed errors pass
  * through, a unique violation on `conflicts[constraint]` becomes ConflictError,
  * everything else is logged and replaced by a generic DatabaseError.

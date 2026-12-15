@@ -10,6 +10,7 @@ import {
     PUBLIC_REVALIDATE_SECONDS,
     invalidate,
     parseOrThrow,
+    retryOnTimeout,
     toDbError,
 } from "./errors";
 
@@ -17,7 +18,7 @@ const PROFILE_ID = 1;
 
 async function run<T>(fn: () => Promise<T>): Promise<T> {
     try {
-        return await fn();
+        return await retryOnTimeout(fn);
     } catch (err) {
         throw toDbError(err);
     }

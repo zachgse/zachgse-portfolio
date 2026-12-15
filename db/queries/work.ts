@@ -16,12 +16,13 @@ import {
     idSchema,
     invalidate,
     parseOrThrow,
+    retryOnTimeout,
     toDbError,
 } from "./errors";
 
 async function run<T>(fn: () => Promise<T>): Promise<T> {
     try {
-        return await fn();
+        return await retryOnTimeout(fn);
     } catch (err) {
         throw toDbError(err);
     }

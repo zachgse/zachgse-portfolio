@@ -15,6 +15,7 @@ import {
     invalidate,
     listOptionsSchema,
     parseOrThrow,
+    retryOnTimeout,
     toDbError,
     type ListOptions,
 } from "./errors";
@@ -23,7 +24,7 @@ import {
 
 async function run<T>(fn: () => Promise<T>): Promise<T> {
     try {
-        return await fn();
+        return await retryOnTimeout(fn);
     } catch (err) {
         throw toDbError(err);
     }
