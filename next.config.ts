@@ -26,6 +26,7 @@ const siteHeaders = [
 
 const nextConfig: NextConfig = {
   images: {
+    qualities: [75, 90],
     remotePatterns: [new URL(`${supabaseOrigin}/storage/v1/object/public/assets/**`)],
   },
   experimental: {

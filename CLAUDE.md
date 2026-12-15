@@ -87,7 +87,7 @@ zachgse-portfolio/
 │   │   ├── about/page.tsx        # About: Me, Description, Certificate, Education, Work
 │   │   ├── achievement/page.tsx  # Certifications list (server-rendered, ?page=N pagination)
 │   │   ├── project/page.tsx      # All projects
-│   │   └── project/[slug]/       # Single project (page.tsx; SSG via generateStaticParams, notFound() for unknown slugs; no loading.tsx, or 404s become soft 200s)
+│   │   └── project/[slug]/       # Single project (page.tsx; SSG via generateStaticParams, notFound() for unknown slugs; loading.tsx shows ProjectSingleSkeleton, so unknown slugs are a soft 200 (still noindex), accepted)
 │   ├── admin/                    # Admin area (noindex, no public chrome)
 │   │   ├── layout.tsx            # Admin metadata (title template, robots noindex)
 │   │   ├── (dashboard)/          # requireAdmin layout rendering AdminShell (same AppShell as the site; menu: Dashboard, Projects, Certifications, Resume, Skills, Expertise, About, Work Experience): dashboard (page.tsx: stat tiles for every module), projects/, certifications/, resume/, skills/, expertise/, work/ (list pages only; create/edit open in a modal), about/ (single profile form), upload/; floating AI assistant button
@@ -112,7 +112,7 @@ zachgse-portfolio/
 │   │   ├── About/                # Certificate, Description (server) + DescriptionView (client), Education, Me, Work (DB-backed: profile, work_experiences), GitHub (contribution calendar from the GitHub GraphQL API)
 │   │   ├── Achievement/          # AchievementContent
 │   │   ├── Home/                 # Banner, CareerStats (server) + CareerStatsView (client), Expertise (server) + ExpertiseView (client), Skills (DB-backed: skills, expertise)
-│   │   ├── Project/              # ProjectContent, ProjectSingleContent
+│   │   ├── Project/              # ProjectContent, ProjectSingleContent, ProjectGallery (client; screenshot filmstrip at natural proportions) + ProjectLightbox (full-size native dialog)
 │   │   ├── Chatbot.tsx (launcher; lazy-loads ChatbotPanel.tsx on first open)  Contact.tsx  SiteShell.tsx
 │   ├── reusable/                 # Button, Card, Error, Icon; Chat (shared chat UI for Chatbot + admin assistant: ChatWidget, ChatMessages, ChatBubble, ChatTyping, ChatInput); AppShell + Sidebar + Navbar (shared site/admin layout, driven by a NavItem[] list)
 │   └── skeleton/                 # Suspense fallbacks (About, Achievement, Career, ProjectAll, ProjectSingle, SectionSkeleton)

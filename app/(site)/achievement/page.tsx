@@ -20,7 +20,8 @@ const Achievement = async({ searchParams }: { searchParams: Promise<{ page?: str
         // lg+: same height as the sticky sidebar card (100dvh minus its p-6). -mb-18 trims the
         // shell's lg:pb-24 down to 1.5rem so the bottom edge lines up with the sidebar.
         <Card className="h-[calc(100dvh-8rem)] -mb-14 lg:h-[calc(100dvh-3rem)] lg:-mb-18 flex flex-col">
-            <Suspense fallback={<AchievementSkeleton/>}>
+            {/* key on the page so the skeleton shows between pages (see project/page.tsx). */}
+            <Suspense key={String(page ?? "1")} fallback={<AchievementSkeleton/>}>
                 <AchievementContent page={page}/>
             </Suspense>
         </Card>

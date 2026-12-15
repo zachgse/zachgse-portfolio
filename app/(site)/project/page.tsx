@@ -18,7 +18,9 @@ const Project = async({ searchParams }: { searchParams: Promise<{ page?: string 
         // 100dvh minus the shell's top padding (1.5rem), the Navbar (5rem) and a 1rem gap.
         // -mb-16 cancels the shell's pb-16 so only its mb-24 (Navbar + gap) remains.
         <Card className="flex flex-col max-lg:min-h-[calc(100dvh-7.5rem)] max-lg:-mb-16">
-            <Suspense fallback={<ProjectAllSkeleton/>}>
+            {/* key on the page: without it React keeps the old content while the next page loads
+                (navigation runs in a transition) and the fallback never shows. */}
+            <Suspense key={String(page ?? "1")} fallback={<ProjectAllSkeleton/>}>
                 <ProjectContent page={page}/>
             </Suspense>
         </Card>

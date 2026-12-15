@@ -46,8 +46,11 @@ const ProjectSlug = async({ params }: Props) => {
     if (!project) notFound();
 
     return (
-        <Card className="w-full flex flex-col gap-3">
-            <ProjectSingleContent project={project}/>
+        // Same fixed height as ProjectSingleSkeleton (and the Achievement card): the content scrolls inside.
+        <Card className="w-full flex flex-col h-[calc(100dvh-8rem)] -mb-14 lg:h-[calc(100dvh-3rem)] lg:-mb-18 overflow-hidden">
+            <div className="flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto">
+                <ProjectSingleContent project={project}/>
+            </div>
         </Card>
     )
 }
