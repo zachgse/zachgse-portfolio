@@ -30,13 +30,18 @@ npm run db:migrate  # drizzle-kit: apply migrations (live DB: only with user app
 ```
 
 ### Environment (`.env`; see `.env.example`)
-`GOOGLE_GEMINI_API_KEY`, `GOOGLE_EMBEDDING_MODEL`, `GOOGLE_LLM_MODEL` (server-only), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`, optional `NEXT_PUBLIC_SITE_URL` (overrides the production URL used for canonicals and the sitemap), and the server-only `DATABASE_URL` (Postgres connection for Drizzle), `ADMIN_EMAIL` and `ADMIN_API_TOKEN` (admin/API/MCP auth), and `VERCEL_ANALYTICS_TOKEN`, `VERCEL_PROJECT_ID`, optional `VERCEL_TEAM_ID` (server-only; admin analytics), and `GITHUB_TOKEN` (server-only; About page GitHub contribution timeline via the GraphQL API, no scopes needed; without it the card shows a fallback link).
+`GOOGLE_GEMINI_API_KEY`, `GOOGLE_EMBEDDING_MODEL`, `GOOGLE_LLM_MODEL` (server-only), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`, optional `NEXT_PUBLIC_SITE_URL` (overrides the production URL used for canonicals and the sitemap), and the server-only `DATABASE_URL` (Postgres connection for Drizzle), `ADMIN_EMAIL` and `ADMIN_API_TOKEN` (admin/API/MCP auth), and `VERCEL_ANALYTICS_TOKEN`, `VERCEL_PROJECT_ID`, optional `VERCEL_TEAM_ID` (server-only; admin analytics), and `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` (server-only; contact form notifications), and `GITHUB_TOKEN` (server-only; About page GitHub contribution timeline via the GraphQL API, no scopes needed; without it the card shows a fallback link).
 
 ### How the chatbot works (RAG)
 1. `components/features/Chatbot.tsx` POSTs the user's message to `/api/google`.
 2. `app/api/google/route.ts` embeds the message with Gemini.
 3. `utils/chat.ts` → `generateAugmentedRetrieval()` routes the query by keyword (`project` / `experience` / `license` / `general`), filters the chunks in `data.json` (which hold precomputed embeddings), ranks them by **cosine similarity**, and builds the prompt context.
 4. The Gemini chat model answers with a system prompt that ignores chunks scoring below 0.5, and returns `{ message }` JSON.
+
+### How the contact form works (Home → Contact → "Message me")
+1. `components/features/ContactModal.tsx` (client) opens the shadcn `Dialog` at 94% of the viewport below lg, 1/2 on lg and 2/5 on xl+. Fields: name, email, message, plus a hidden honeypot `website`.
+2. `app/(site)/contact-actions.ts` → `sendContactMessage()` validates with `utils/contact.ts` (`contactSchema`, shared with the client), drops honeypot hits silently, rate limits per IP (3 / 10 min, in-memory, best effort) and sends plain text to Telegram via `lib/contact.ts`.
+3. The modal shows a "Message received" confirmation only when Telegram accepted the message; otherwise a form error.
 
 ### How the admin assistant works (floating button on every admin dashboard page)
 1. `components/admin/AssistantChat.tsx` (client, mounted by `AdminShell`) renders the same floating chat UI as the public Chatbot (`components/reusable/Chat.tsx`) and POSTs `{ history, message }` or `{ history, decision: "approve" | "reject" }` to `/api/admin/assistant`. The server is stateless: the client keeps the Gemini `Content[]` history and sends it every turn.
