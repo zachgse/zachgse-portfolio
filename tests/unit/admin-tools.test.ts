@@ -8,6 +8,7 @@ vi.mock("@/db/queries", async () => {
     const names = [
         "listProjects", "countProjects", "createProject", "getProjectById", "getProjectBySlug", "updateProject", "setProjectActive",
         "listCertifications", "countCertifications", "createCertification", "getCertificationById", "updateCertification", "setCertificationActive",
+        "listSkills", "createSkill", "listExpertise", "getExpertiseById", "updateExpertise", "getProfile", "upsertProfile",
     ]
     for (const n of names) h.fns[n] = vi.fn()
     return {
@@ -35,8 +36,8 @@ beforeEach(() => {
 })
 
 describe("registry", () => {
-    it("has the 10 tools with correct kinds", () => {
-        expect(adminTools).toHaveLength(10)
+    it("has the 16 tools with correct kinds", () => {
+        expect(adminTools).toHaveLength(16)
         const kinds = Object.fromEntries(adminTools.map((t) => [t.name, t.kind]))
         expect(kinds).toEqual({
             list_projects: "read",
@@ -49,6 +50,12 @@ describe("registry", () => {
             create_certification: "write",
             update_certification: "write",
             set_certification_active: "write",
+            list_skills: "read",
+            create_skill: "write",
+            list_expertise: "read",
+            update_expertise: "write",
+            get_profile: "read",
+            update_profile_bio: "write",
         })
         expect(adminTools.some((t) => /delete|remove/i.test(t.name))).toBe(false)
     })

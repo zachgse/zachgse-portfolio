@@ -12,6 +12,7 @@ vi.mock("@/db/queries", async () => {
     const names = [
         "listProjects", "countProjects", "createProject", "getProjectById", "getProjectBySlug", "updateProject", "setProjectActive",
         "listCertifications", "countCertifications", "createCertification", "getCertificationById", "updateCertification", "setCertificationActive",
+        "listSkills", "createSkill", "listExpertise", "getExpertiseById", "updateExpertise", "getProfile", "upsertProfile",
     ]
     for (const n of names) h.fns[n] = vi.fn()
     return {
@@ -107,13 +108,14 @@ describe("protocol", () => {
         const body = await res.json()
         expect(body.result.serverInfo.name).toBe("zachgse-portfolio")
     })
-    it("tools/list returns the 10 tools", async () => {
+    it("tools/list returns the 16 tools", async () => {
         const res = await post(rpc("tools/list"))
         const tools = (await res.json()).result.tools as { name: string }[]
         expect(tools.map((t) => t.name).sort()).toEqual(
             [
                 "create_certification", "create_project", "get_certification", "get_project", "list_certifications",
                 "list_projects", "set_certification_active", "set_project_active", "update_certification", "update_project",
+                "list_skills", "create_skill", "list_expertise", "update_expertise", "get_profile", "update_profile_bio",
             ].sort(),
         )
     })

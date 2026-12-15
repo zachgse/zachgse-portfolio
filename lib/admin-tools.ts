@@ -10,16 +10,23 @@ import {
     createCertification,
     createProject,
     getCertificationById,
+    getExpertiseById,
+    getProfile,
     getProjectById,
     getProjectBySlug,
     listCertifications,
+    listExpertise,
     listProjects,
+    listSkills,
     setCertificationActive,
     setProjectActive,
+    createSkill,
     updateCertification,
+    updateExpertise,
+    upsertProfile,
     updateProject,
 } from "@/db/queries"
-import { certificationInsertSchema, projectInsertSchema } from "@/db/validation"
+import { certificationInsertSchema, expertiseInsertSchema, projectInsertSchema, skillInsertSchema } from "@/db/validation"
 
 /** Expected, user-facing tool failure (bad input combination, not found). Safe to show. */
 export class ToolInputError extends Error {
@@ -94,6 +101,8 @@ const withCurrent = (patch: Record<string, unknown>, current: Record<string, unk
 
 const projectFields = projectInsertSchema.shape
 const certFields = certificationInsertSchema.shape
+const skillFields = skillInsertSchema.shape
+const expertiseFields = expertiseInsertSchema.shape
 
 const PROJECT_FORMATS =
     "Formats: slug is lowercase kebab-case (e.g. my-project) and unique; developed_at is YYYY-MM-DD; " +
@@ -247,6 +256,90 @@ export const adminTools: AdminTool[] = [
         kind: "write",
         annotation: "update",
         handler: async ({ id: cid, active }) => ({ certification: await setCertificationActive(cid, active) }),
+    }),
+
+    // ---- skills ----
+    defineTool({
+        name: "list_skills",
+        title: "List skills",
+        description: "List Home-page skills (technologies marquee) ordered by row, sort_order, with the total count.",
+        shape: { includeInactive: listShape.includeInactive },
+        kind: "read",
+        annotation: "read",
+        handler: async ({ includeInactive }) => {
+            const items = await listSkills({ includeInactive })
+            return { items, total: items.length }
+        },
+    }),
+    defineTool({
+        name: "create_skill",
+        title: "Create skill",
+        description:
+            "Add a skill. row is 1 or 2 (which Home marquee it appears in). icon is an http(s) URL or root-relative path " +
+            "(/assets/img/x.png) and must already be uploaded (e.g. via /admin).",
+        shape: skillFields,
+        kind: "write",
+        annotation: "create",
+        handler: async (args) => ({ skill: await createSkill(args) }),
+    }),
+
+    // ---- expertise ----
+    defineTool({
+        name: "list_expertise",
+        title: "List expertise",
+        description: "List expertise entries (Home page) ordered by sort_order, with the total count.",
+        shape: { includeInactive: listShape.includeInactive },
+        kind: "read",
+        annotation: "read",
+        handler: async ({ includeInactive }) => {
+            const items = await listExpertise({ includeInactive })
+            return { items, total: items.length }
+        },
+    }),
+    defineTool({
+        name: "update_expertise",
+        title: "Update expertise",
+        description: "Update an expertise entry by id (see list_expertise). Only the fields you pass change.",
+        shape: {
+            id,
+            title: expertiseFields.title.optional(),
+            description: expertiseFields.description.optional(),
+            sort_order: z.number().int().min(0).optional(),
+            is_active: z.boolean().optional(),
+        },
+        kind: "write",
+        annotation: "update",
+        handler: async ({ id: eid, ...patch }) => {
+            const current = await getExpertiseById(eid)
+            if (!current) throw new ToolInputError("Expertise not found")
+            const input = withCurrent(patch, current as unknown as Record<string, unknown>, ["sort_order", "is_active"])
+            return { expertise: await updateExpertise(eid, input) }
+        },
+    }),
+
+    // ---- about / profile ----
+    defineTool({
+        name: "get_profile",
+        title: "Get profile",
+        description: "Get the About-page profile (name, photo, email, bio). Returns null if never saved.",
+        shape: {},
+        kind: "read",
+        annotation: "read",
+        handler: async () => ({ profile: await getProfile() }),
+    }),
+    defineTool({
+        name: "update_profile_bio",
+        title: "Update About bio",
+        description: "Replace the About-page bio text (max 10000 chars). Name, photo and email stay unchanged. The profile must already exist.",
+        shape: { bio: z.string().trim().min(1).max(10000) },
+        kind: "write",
+        annotation: "update",
+        handler: async ({ bio }) => {
+            const current = await getProfile()
+            if (!current) throw new ToolInputError("Profile not found: create it in /admin/about first")
+            const { name, photo, email } = current
+            return { profile: await upsertProfile({ name, photo, email, bio }) }
+        },
     }),
 ]
 

@@ -101,7 +101,7 @@ zachgse-portfolio/
 ├── proxy.ts                      # Next 16 proxy (ex-middleware): refreshes Supabase session, redirects /admin → /admin/login (UX only)
 ├── lib/
 │   ├── auth.ts                   # Server-only: getAdmin, requireAdmin, verifyApiToken, authorizeApiRequest
-│   ├── admin-tools.ts            # Server-only: shared tool registry (10 tools, read/write kind, zod shapes, handlers); used by MCP + assistant
+│   ├── admin-tools.ts            # Server-only: shared tool registry (16 tools, read/write kind, zod shapes, handlers); used by MCP + assistant
 │   ├── assistant.ts              # Server-only: Gemini function-calling loop with write confirmation (runAssistant)
 │   ├── analytics.ts              # Server-only: Vercel Web Analytics API client + pure helpers (getAnalytics)
 │   └── mcp/server.ts             # Registers the admin-tools registry as MCP tools
@@ -208,7 +208,7 @@ Before dispatching, the orchestrator writes a lock table, shown to the user, for
 
 ## 6. MCP Server and Roadmap
 
-**Built:** `/api/mcp` (`app/api/mcp/route.ts` + `lib/mcp/server.ts`; see `lib/mcp/README.md`). The tools are defined once in `lib/admin-tools.ts` and shared with the admin assistant, so a tool added or changed there appears in both. Stateless Streamable HTTP, Bearer `ADMIN_API_TOKEN` only. Registered in `.mcp.json` (the token is read from the shell environment, not `.env`). Tools: `list_projects`, `get_project`, `create_project`, `update_project`, `set_project_active`, and the same five for certifications. They write to the live database through `db/queries`, so agents call write tools only when the user asks.
+**Built:** `/api/mcp` (`app/api/mcp/route.ts` + `lib/mcp/server.ts`; see `lib/mcp/README.md`). The tools are defined once in `lib/admin-tools.ts` and shared with the admin assistant, so a tool added or changed there appears in both. Stateless Streamable HTTP, Bearer `ADMIN_API_TOKEN` only. Registered in `.mcp.json` (the token is read from the shell environment, not `.env`). Tools: `list_projects`, `get_project`, `create_project`, `update_project`, `set_project_active`, the same five for certifications, `list_skills`, `create_skill`, `list_expertise`, `update_expertise`, `get_profile`, `update_profile_bio`. They write to the live database through `db/queries`, so agents call write tools only when the user asks.
 
 **Planned tools:**
 - `query_portfolio`: run the RAG pipeline (`generateAugmentedRetrieval` + Gemini)

@@ -56,9 +56,9 @@ beforeEach(() => {
 })
 
 describe("getFunctionDeclarations", () => {
-    it("has 10 declarations with JSON-schema object params and no $schema", () => {
+    it("has 16 declarations with JSON-schema object params and no $schema", () => {
         const decls = getFunctionDeclarations()
-        expect(decls).toHaveLength(10)
+        expect(decls).toHaveLength(16)
         for (const d of decls) {
             const s = d.parametersJsonSchema as Record<string, unknown>
             expect(d.name).toBeTruthy()
@@ -81,7 +81,7 @@ describe("runAssistant", () => {
         const arg = generateContent.mock.calls[0][0]
         expect(arg.model).toBe("test-model")
         expect(arg.config!.automaticFunctionCalling).toEqual({ disable: true })
-        expect(arg.config!.tools[0].functionDeclarations).toHaveLength(10)
+        expect(arg.config!.tools[0].functionDeclarations).toHaveLength(16)
         expect(arg.config!.systemInstruction).toContain("2026-05-01")
     })
 
