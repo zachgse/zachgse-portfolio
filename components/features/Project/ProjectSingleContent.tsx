@@ -1,7 +1,7 @@
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowLeft, Book, Images, TvMinimalPlay } from "lucide-react";
+import { Book, Images, TvMinimalPlay } from "lucide-react";
 import { ProjectType } from "@/utils/types";
+import BackLink from "./BackLink";
 import Button from "@/components/reusable/Button";
 import { FaGithub } from "react-icons/fa";
 import { canOptimizeImage } from "@/utils/site";
@@ -9,9 +9,7 @@ import { canOptimizeImage } from "@/utils/site";
 const ProjectSingleContent = ({project}:{project:ProjectType|null}) => {
     return (
         <>
-            <Link href="/project" aria-label="Back to projects">
-                <ArrowLeft size={20}/>
-            </Link>
+            <BackLink fallbackHref="/project" label="Back to projects"/>
             <div className="flex md:flex-row flex-col gap-2">
                 <div className="flex items-center gap-2">
                     <Book size={20}/>
