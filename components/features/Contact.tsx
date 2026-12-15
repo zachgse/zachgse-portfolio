@@ -2,7 +2,6 @@ import { Mail } from "lucide-react";
 import { FaLinkedin } from "react-icons/fa";
 import { SiFacebook, SiGithub, SiGmail } from "react-icons/si";
 import { socialLinks } from "@/utils/site";
-import ContactModal from "./ContactModal";
 
 const Contact = () => {
     return (
@@ -28,7 +27,6 @@ const Contact = () => {
             <p className="text-xs text-gray-500 dark:text-white">
                 Let’s connect and create something awesome together! Reach out through any of the platforms above—I’d love to hear from you.
             </p>
-            <ContactModal />
         </div>
     )
 }
