@@ -13,6 +13,8 @@ export type NavItem = {
     label: string
     icon: LucideIcon
     exact?: boolean
+    // Full page load instead of client navigation (used to cross between the site and admin, which mount different theme providers).
+    reload?: boolean
 }
 
 export const isNavItemActive = (pathName: string, link: NavItem) =>
@@ -25,6 +27,11 @@ export type SidebarProps = {
     // Rendered at the very bottom (e.g. copyright line).
     footer?: ReactNode
 }
+
+type NavAnchorProps = Omit<React.ComponentProps<"a">, "href"> & { link: NavItem };
+
+export const NavAnchor = ({ link, ...props }: NavAnchorProps) =>
+    link.reload ? <a href={link.href} {...props} /> : <Link href={link.href} {...props} />;
 
 const subscribe = () => () => {};
 
@@ -55,12 +62,12 @@ const Sidebar = ({ links, subtitle, action, footer }: SidebarProps & { links: Na
                 {links.map((link) => {
                     const Icon = link.icon;
                     return (
-                        <Link key={link.href} href={link.href} className={clsx("w-full flex items-center gap-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-[#2c2c2c] p-3",
+                        <NavAnchor key={link.href} link={link} className={clsx("w-full flex items-center gap-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-[#2c2c2c] p-3",
                                                     isNavItemActive(pathName, link) && "text-info bg-gray-100 dark:bg-[#2c2c2c] dark:hover:bg-[#2c2c2c]"
                         )}>
                             <Icon size={20}/>
                             {link.label}
-                        </Link>
+                        </NavAnchor>
                     )
                 })}
             </div>

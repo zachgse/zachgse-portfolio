@@ -1,6 +1,6 @@
 "use client"
-import React from "react";
-import { Award, Download, Folder, House, UserRound } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Award, Download, Folder, House, LayoutDashboard, UserRound } from "lucide-react";
 import AppShell from "@/components/reusable/AppShell";
 import Button from "@/components/reusable/Button";
 import type { NavItem } from "@/components/reusable/Sidebar";
@@ -14,9 +14,24 @@ const links: NavItem[] = [
 ];
 
 // Public site chrome: the shared AppShell with the site's links, resume button and chatbot.
-const SiteShell = ({ children, resumeUrl }: { children: React.ReactNode, resumeUrl: string }) => (
+const adminLink: NavItem = { href: "/admin", label: "Admin", icon: LayoutDashboard, reload: true };
+
+const SiteShell = ({ children, resumeUrl }: { children: React.ReactNode, resumeUrl: string }) => {
+    const [isAdmin, setIsAdmin] = useState(false);
+
+    // The public pages are static, so ask the server after mount whether the admin is signed in.
+    useEffect(() => {
+        let cancelled = false;
+        fetch("/api/admin/session", { cache: "no-store" })
+            .then((res) => (res.ok ? res.json() : null))
+            .then((data: { admin?: boolean } | null) => { if (!cancelled) setIsAdmin(data?.admin === true); })
+            .catch(() => {});
+        return () => { cancelled = true; };
+    }, []);
+
+    return (
     <AppShell
-        links={links}
+        links={isAdmin ? [...links, adminLink] : links}
         subtitle="Software Engineer"
         action={
             <a href={resumeUrl} target="_blank" rel="noopener noreferrer">
@@ -35,6 +50,7 @@ const SiteShell = ({ children, resumeUrl }: { children: React.ReactNode, resumeU
     >
         {children}
     </AppShell>
-)
+    );
+}
 
 export default SiteShell;

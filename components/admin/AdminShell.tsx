@@ -1,6 +1,6 @@
 "use client"
 
-import { Award, Briefcase, FileText, Folder, LayoutDashboard, Lightbulb, UserRound, Wrench } from "lucide-react"
+import { Award, Briefcase, FileText, Folder, Globe, LayoutDashboard, Lightbulb, UserRound, Wrench } from "lucide-react"
 import AppShell from "@/components/reusable/AppShell"
 import type { NavItem } from "@/components/reusable/Sidebar"
 import Card from "@/components/reusable/Card"
@@ -16,6 +16,7 @@ const links: NavItem[] = [
     { href: "/admin/expertise", label: "Expertise", icon: Lightbulb },
     { href: "/admin/about", label: "About", icon: UserRound },
     { href: "/admin/work", label: "Work Experience", icon: Briefcase },
+    { href: "/", label: "View Site", icon: Globe, exact: true, reload: true },
 ]
 
 type AdminShellProps = {

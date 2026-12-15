@@ -1,9 +1,8 @@
 "use client"
 import clsx from "clsx";
 import { Menu } from "lucide-react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isNavItemActive, type NavItem } from "@/components/reusable/Sidebar";
+import { isNavItemActive, NavAnchor, type NavItem } from "@/components/reusable/Sidebar";
 
 type NavbarProps = {
     links: NavItem[]
@@ -25,11 +24,11 @@ const Navbar = ({ links, menuOpen, onToggleMenu, onNavigate }: NavbarProps) => {
             {links.map((link) => {
                 const Icon = link.icon;
                 return (
-                    <Link key={link.href} href={link.href} onClick={onNavigate} aria-label={link.label} className={clsx("w-full flex items-center justify-center hover:border-t-4 hover:border-info hover:bg-gray-100 dark:hover:bg-[#2c2c2c]",
+                    <NavAnchor key={link.href} link={link} onClick={onNavigate} aria-label={link.label} className={clsx("w-full flex items-center justify-center hover:border-t-4 hover:border-info hover:bg-gray-100 dark:hover:bg-[#2c2c2c]",
                                         isActive(isNavItemActive(pathName, link)) && "border-t-4 border-info"
                     )}>
                         <Icon size={28}/>
-                    </Link>
+                    </NavAnchor>
                 )
             })}
             <button type="button" onClick={onToggleMenu} aria-label="Menu" aria-expanded={menuOpen}
