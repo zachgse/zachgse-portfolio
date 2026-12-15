@@ -43,7 +43,7 @@ const ImageUploader = ({ folder, label, onUploaded, disabled }: Props) => {
     }
 
     return (
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1">
             <label htmlFor={id} className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 {label}
             </label>
@@ -54,7 +54,7 @@ const ImageUploader = ({ folder, label, onUploaded, disabled }: Props) => {
                 accept="image/jpeg,image/png,image/webp"
                 disabled={disabled || pending}
                 onChange={(e) => onChange(e.target.files?.[0])}
-                className="file-input file-input-bordered w-full bg-white text-gray-900 dark:bg-[#313131] dark:text-gray-100"
+                className="file-input w-full min-w-0 border border-gray-300 bg-white text-gray-900 dark:border-white/20 dark:bg-[#313131] dark:text-gray-100"
                 aria-describedby={error ? `${id}-error` : undefined}
             />
             <p className="text-xs text-gray-500 dark:text-gray-400" aria-live="polite">

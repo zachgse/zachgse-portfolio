@@ -80,7 +80,7 @@ const SkillForm = ({ id = null, initial, onSuccess, onCancel }: SkillFormProps) 
 
             <div className="grid gap-5 sm:grid-cols-2">
                 <Field id="row" label="Marquee row" error={errors.row}>
-                    <select id="row" className="select select-bordered w-full bg-white text-gray-900 dark:bg-[#313131] dark:text-gray-100" disabled={pending} {...register("row", { valueAsNumber: true })}>
+                    <select id="row" className="select w-full border border-gray-300 bg-white text-gray-900 dark:border-white/20 dark:bg-[#313131] dark:text-gray-100" disabled={pending} {...register("row", { valueAsNumber: true })}>
                         <option value={1}>Row 1</option>
                         <option value={2}>Row 2</option>
                     </select>
@@ -91,11 +91,11 @@ const SkillForm = ({ id = null, initial, onSuccess, onCancel }: SkillFormProps) 
             </div>
 
             <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-800 dark:text-gray-200">
-                <input type="checkbox" className="checkbox" disabled={pending} {...register("is_active")} />
+                <input type="checkbox" className="checkbox border-2 border-gray-500 text-white checked:border-sky-500 checked:bg-sky-500 dark:border-gray-400" disabled={pending} {...register("is_active")} />
                 Active (visible on the public site)
             </label>
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
                 <button type="submit" className="btn btn-neutral" disabled={pending}>
                     {pending && <span className="loading loading-spinner loading-sm" aria-hidden="true" />}
                     {pending ? "Saving" : "Save"}

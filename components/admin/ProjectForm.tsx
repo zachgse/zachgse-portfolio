@@ -145,7 +145,7 @@ const ProjectForm = ({ id = null, initial, onSuccess, onCancel }: ProjectFormPro
             </Field>
 
             <Field id="tag-input" label="Tags" error={errors.tags}>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <input
                         id="tag-input"
                         type="text"
@@ -199,18 +199,22 @@ const ProjectForm = ({ id = null, initial, onSuccess, onCancel }: ProjectFormPro
                     {images.fields.map((field, index) => (
                         <li key={field.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-gray-200 p-2 dark:border-gray-600">
                             <SafeImage src={field.url} alt={`Project image ${index + 1}`} className="h-16 w-24 rounded object-cover" />
-                            <span className="min-w-0 flex-1 truncate text-xs text-gray-600 dark:text-gray-400">{field.url}</span>
-                            <div className="flex gap-1">
-                                <button type="button" className="btn btn-xs" disabled={pending || index === 0} onClick={() => images.move(index, index - 1)} aria-label={`Move image ${index + 1} up`}>
-                                    Up
+                            <span className="min-w-0 flex-1 truncate text-xs text-gray-600 dark:text-gray-400">
+                                {index === 0 && (
+                                    <span className="mr-2 inline-block rounded bg-sky-100 px-2 py-0.5 font-medium text-sky-800 dark:bg-sky-900/60 dark:text-sky-200">
+                                        Thumbnail
+                                    </span>
+                                )}
+                                {field.url}
+                            </span>
+                            {index > 0 && (
+                                <button type="button" className="btn btn-xs btn-outline border-gray-400 text-gray-800 dark:border-gray-500 dark:text-gray-200" disabled={pending} onClick={() => images.move(index, 0)} aria-label={`Make image ${index + 1} the thumbnail`}>
+                                    Make thumbnail
                                 </button>
-                                <button type="button" className="btn btn-xs" disabled={pending || index === images.fields.length - 1} onClick={() => images.move(index, index + 1)} aria-label={`Move image ${index + 1} down`}>
-                                    Down
-                                </button>
-                                <button type="button" className="btn btn-xs btn-error btn-soft" disabled={pending} onClick={() => images.remove(index)} aria-label={`Remove image ${index + 1}`}>
-                                    Remove
-                                </button>
-                            </div>
+                            )}
+                            <button type="button" className="btn btn-xs btn-error btn-soft" disabled={pending} onClick={() => images.remove(index)} aria-label={`Remove image ${index + 1}`}>
+                                Remove
+                            </button>
                         </li>
                     ))}
                 </ul>
@@ -230,11 +234,11 @@ const ProjectForm = ({ id = null, initial, onSuccess, onCancel }: ProjectFormPro
             </Field>
 
             <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-800 dark:text-gray-200">
-                <input type="checkbox" className="checkbox" disabled={pending} {...register("is_active")} />
+                <input type="checkbox" className="checkbox border-2 border-gray-500 text-white checked:border-sky-500 checked:bg-sky-500 dark:border-gray-400" disabled={pending} {...register("is_active")} />
                 Active (visible on the public site)
             </label>
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
                 <button type="submit" className="btn btn-neutral" disabled={pending}>
                     {pending && <span className="loading loading-spinner loading-sm" aria-hidden="true" />}
                     {pending ? "Saving" : "Save"}

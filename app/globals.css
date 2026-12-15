@@ -4,6 +4,14 @@
 @custom-variant dark (&:where(.dark, .dark *));
 @plugin "daisyui";
 
+/* Disabled / loading buttons keep readable text in both themes (DaisyUI's default is ~20% contrast). */
+@layer components {
+  .btn:disabled,
+  .btn[disabled] {
+    color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+  }
+}
+
 html {
   scrollbar-gutter: stable;
 }

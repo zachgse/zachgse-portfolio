@@ -1,4 +1,4 @@
-import { Book, TvMinimalPlay } from "lucide-react";
+import { TvMinimalPlay } from "lucide-react";
 import { ProjectType } from "@/utils/types";
 import BackLink from "./BackLink";
 import Button from "@/components/reusable/Button";

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react"
 
 export const inputClass =
-    "input input-bordered w-full bg-white text-gray-900 dark:bg-[#313131] dark:text-gray-100"
+    "input w-full min-w-0 border border-gray-300 bg-white text-gray-900 dark:border-white/20 dark:bg-[#313131] dark:text-gray-100"
 export const textareaClass =
-    "textarea textarea-bordered w-full bg-white text-gray-900 dark:bg-[#313131] dark:text-gray-100"
+    "textarea w-full min-w-0 border border-gray-300 bg-white text-gray-900 dark:border-white/20 dark:bg-[#313131] dark:text-gray-100"
 
 /** First message found in a (possibly nested) react-hook-form error object. */
 export const firstMessage = (err: unknown): string | undefined => {
@@ -32,7 +32,7 @@ export const Field = ({
 }) => {
     const message = firstMessage(error)
     return (
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1">
             <label htmlFor={id} className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 {label}
             </label>

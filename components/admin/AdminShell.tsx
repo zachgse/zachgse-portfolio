@@ -3,6 +3,7 @@
 import { Award, Briefcase, FileText, Folder, LayoutDashboard, Lightbulb, UserRound, Wrench } from "lucide-react"
 import AppShell from "@/components/reusable/AppShell"
 import type { NavItem } from "@/components/reusable/Sidebar"
+import Card from "@/components/reusable/Card"
 import AssistantChat from "@/components/admin/AssistantChat"
 import { Toaster } from "@/components/ui/sonner"
 
@@ -39,7 +40,7 @@ const AdminShell = ({ email, logout, children }: AdminShellProps) => (
         }
         floating={<AssistantChat />}
     >
-        {children}
+        <Card className="p-6 lg:min-h-[calc(100dvh-3rem)] lg:-mb-[4.5rem]">{children}</Card>
         <Toaster position="top-right" />
     </AppShell>
 )

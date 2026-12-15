@@ -56,7 +56,7 @@ const LoginForm = () => {
                     {state.error}
                 </p>
             )}
-            <button type="submit" className="btn btn-info mt-2 w-full text-white hover:opacity-80" disabled={pending}>
+            <button type="submit" className="btn btn-info mt-2 w-full text-white hover:opacity-80 disabled:bg-sky-500/60 disabled:text-white/90" disabled={pending}>
                 {pending ? (
                     <span className="loading loading-spinner loading-sm" aria-hidden="true" />
                 ) : (

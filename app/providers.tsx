@@ -8,5 +8,5 @@ import { ThemeProvider } from "next-themes"
 export function Providers({children}:{children:React.ReactNode}) {
     const pathname = usePathname()
     if (pathname === "/admin" || pathname?.startsWith("/admin/")) return <>{children}</>
-    return <ThemeProvider attribute="class" defaultTheme="system" enableSystem>{children}</ThemeProvider>
+    return <ThemeProvider attribute={["class", "data-theme"]} defaultTheme="system" enableSystem>{children}</ThemeProvider>
 }

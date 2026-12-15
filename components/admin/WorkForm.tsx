@@ -112,16 +112,16 @@ const WorkForm = ({ id = null, initial, onSuccess, onCancel }: WorkFormProps) =>
             </div>
 
             <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-800 dark:text-gray-200">
-                <input type="checkbox" className="checkbox" disabled={pending} {...register("current")} />
+                <input type="checkbox" className="checkbox border-2 border-gray-500 text-white checked:border-sky-500 checked:bg-sky-500 dark:border-gray-400" disabled={pending} {...register("current")} />
                 Currently working here
             </label>
 
             <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-800 dark:text-gray-200">
-                <input type="checkbox" className="checkbox" disabled={pending} {...register("is_active")} />
+                <input type="checkbox" className="checkbox border-2 border-gray-500 text-white checked:border-sky-500 checked:bg-sky-500 dark:border-gray-400" disabled={pending} {...register("is_active")} />
                 Active (visible on the public site)
             </label>
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
                 <button type="submit" className="btn btn-neutral" disabled={pending}>
                     {pending && <span className="loading loading-spinner loading-sm" aria-hidden="true" />}
                     {pending ? "Saving" : "Save"}
