@@ -14,7 +14,8 @@ const globalForDb = globalThis as unknown as { __pgClient?: ReturnType<typeof po
 const client =
     globalForDb.__pgClient ??
     // prepare: false because Supabase's transaction pooler has no prepared statements
-    postgres(url, { prepare: false });
+    // max_pipeline: 1 because that pooler never answers queries pipelined on one connection (they hang)
+    postgres(url, { prepare: false, max_pipeline: 1 });
 
 if (process.env.NODE_ENV !== "production") globalForDb.__pgClient = client;
 
