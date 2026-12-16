@@ -3,6 +3,7 @@ import { authorizeApiRequest } from "@/lib/auth"
 import { createMcpServer } from "@/lib/mcp/server"
 
 export const dynamic = "force-dynamic"
+export const maxDuration = 60
 
 const MAX_BODY_BYTES = 1024 * 1024
 const HEADERS = { "Cache-Control": "no-store" }

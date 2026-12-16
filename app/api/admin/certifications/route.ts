@@ -5,6 +5,8 @@ import {
 } from "@/db/queries"
 import { json, parseListParams, readJsonBody, withAdmin } from "../_lib/handler"
 
+export const maxDuration = 60
+
 export const GET = withAdmin(async ({ request }) => {
     const options = parseListParams(request)
     const [data, total] = await Promise.all([

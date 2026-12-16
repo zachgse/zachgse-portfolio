@@ -13,6 +13,7 @@ import {
     listResumes,
 } from "@/db/queries"
 import DashboardStats from "@/components/admin/DashboardStats"
+import ResyncChatbot from "@/components/admin/ResyncChatbot"
 
 export const metadata: Metadata = { title: "Overview" }
 
@@ -48,6 +49,7 @@ const AdminOverviewPage = async ({ searchParams }: { searchParams: Promise<{ ran
                     work: { total: work, active: activeWork },
                 }}
             />
+            <ResyncChatbot />
             <Suspense key={range} fallback={<AnalyticsSkeleton />}>
                 <AnalyticsPanel range={range} />
             </Suspense>

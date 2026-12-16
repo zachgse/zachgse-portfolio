@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { revalidateTag } from "next/cache";
+import { after } from "next/server";
 
 /*
  * Typed errors thrown by the data access layer. Suggested HTTP mapping:
@@ -156,6 +157,31 @@ export function invalidate(tag: string): void {
         revalidateTag(tag, { expire: 0 });
     } catch (err) {
         console.error(`[cache] revalidateTag(${tag}) failed:`, err);
+    }
+    if (DOCUMENT_SOURCE_TAGS.has(tag)) scheduleDocumentSync();
+}
+
+const DOCUMENT_SOURCE_TAGS: ReadonlySet<string> = new Set([
+    PROJECTS_TAG,
+    CERTIFICATIONS_TAG,
+    SKILLS_TAG,
+    EXPERTISE_TAG,
+    PROFILE_TAG,
+    WORK_TAG,
+]);
+
+function scheduleDocumentSync(): void {
+    try {
+        after(async () => {
+            try {
+                const { syncDocuments } = await import("@/lib/documents");
+                await syncDocuments();
+            } catch (err) {
+                console.error("[documents] sync failed:", err);
+            }
+        });
+    } catch (err) {
+        console.error("[documents] could not schedule sync:", err);
     }
 }
 

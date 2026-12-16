@@ -37,8 +37,8 @@ A full-stack personal portfolio built with **Next.js 16** that shows my projects
 
 1. The visitor's question is sent to `/api/google`.
 2. The question is turned into an embedding with the **Gemini Embeddings API**.
-3. A keyword router picks the topic (projects, experience, licenses, or general) and narrows down the knowledge base (`data.json`, which stores precomputed embeddings).
-4. The chunks are ranked by **cosine similarity**, and the best matches are added to the prompt as context.
+3. A keyword router picks the topic (projects, experience, licenses, or general) and narrows down the knowledge base, a **pgvector** table in Postgres that re-embeds itself whenever content changes in the admin.
+4. Postgres ranks the chunks by **cosine similarity**, and the best matches are added to the prompt as context.
 5. The **Gemini chat model** answers in a structured JSON format and ignores chunks that score below 0.5, which keeps the answers grounded in real information about me.
 
 ## 🤖 How the admin assistant works

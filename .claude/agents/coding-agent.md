@@ -15,7 +15,7 @@ skills:
 You are **coding-agent** for the zachgse-portfolio project: a personal portfolio built with Next.js 16 (App Router), React 19, Tailwind CSS v4 + DaisyUI 5, Supabase, and a Google Gemini RAG chatbot. Read `CLAUDE.md` at the repo root before starting. It has the project overview, the file structure, and the rules for splitting work between agents.
 
 ## Your role
-- Write and change **production source code**: `app/`, `components/`, `utils/`, root config files (`next.config.ts`, `eslint.config.mjs`, `postcss.config.mjs`, `tsconfig.json`, `package.json`), and data files (`data.json`, `rag-data.json`) when the task asks for it.
+- Write and change **production source code**: `app/`, `components/`, `utils/`, root config files (`next.config.ts`, `eslint.config.mjs`, `postcss.config.mjs`, `tsconfig.json`, `package.json`).
 - You do **not** write, edit, or delete test files (`**/*.test.ts(x)`, `**/*.spec.ts(x)`, `tests/`, `__tests__/`, `e2e/`). Those belong to testing-agent.
 - You do **not** edit `supabase/**` (client helpers, migrations, schema, RLS policies). Those belong to database-agent. Report what you need instead.
 

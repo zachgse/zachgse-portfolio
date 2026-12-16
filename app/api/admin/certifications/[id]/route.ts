@@ -1,6 +1,8 @@
 import { getCertificationById, setCertificationActive, updateCertification, NotFoundError } from "@/db/queries"
 import { isActiveOnly, json, parseId, readJsonBody, withAdmin } from "../../_lib/handler"
 
+export const maxDuration = 60
+
 type Params = { id: string }
 
 export const GET = withAdmin<Params>(async ({ params }) => {

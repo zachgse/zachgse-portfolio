@@ -6,6 +6,7 @@ export * from "./skills";
 export * from "./expertise";
 export * from "./profile";
 export * from "./work";
+export * from "./documents";
 export {
     ValidationError,
     NotFoundError,

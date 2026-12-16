@@ -3,6 +3,7 @@ import { AssistantRequestError, runAssistant } from "@/lib/assistant"
 import { json } from "@/app/api/admin/_lib/handler"
 
 export const dynamic = "force-dynamic"
+export const maxDuration = 60
 
 const MAX_BODY_BYTES = 1024 * 1024
 

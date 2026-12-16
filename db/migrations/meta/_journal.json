@@ -22,6 +22,20 @@
       "when": 1796824145251,
       "tag": "0002_add_portfolio_content_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797412051814,
+      "tag": "0003_strong_caretaker",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797412975782,
+      "tag": "0004_documents_auto_sync",
+      "breakpoints": true
     }
   ]
 }

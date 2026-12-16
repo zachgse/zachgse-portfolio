@@ -18,5 +18,5 @@ export default defineConfig({
     },
     // Never introspect or diff Supabase's internal schemas/tables.
     schemaFilter: ["public"],
-    tablesFilter: ["projects", "certifications"],
+    tablesFilter: ["projects", "certifications", "documents"],
 });

@@ -12,6 +12,7 @@ import {
     timestamp,
     uniqueIndex,
     varchar,
+    vector,
 } from "drizzle-orm/pg-core";
 
 /*
@@ -117,4 +118,20 @@ export const work_experiences = pgTable(
         created_at: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
     },
     (t) => [check("work_experiences_dates_check", sql`${t.ended_at} is null or ${t.ended_at} >= ${t.started_at}`)],
+);
+
+export const documents = pgTable(
+    "documents",
+    {
+        id: bigint("id", { mode: "number" }).primaryKey().generatedByDefaultAsIdentity(),
+        type: varchar("type").notNull(),
+        text: text("text").notNull(),
+        embedding: vector("embedding", { dimensions: 3072 }).notNull(),
+        source_type: varchar("source_type").notNull(),
+        source_id: varchar("source_id").notNull(),
+        content_hash: text("content_hash").notNull(),
+        created_at: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+        updated_at: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    },
+    (t) => [uniqueIndex("documents_source_idx").on(t.source_type, t.source_id)],
 );

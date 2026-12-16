@@ -35,8 +35,14 @@ npm run db:migrate  # drizzle-kit: apply migrations (live DB: only with user app
 ### How the chatbot works (RAG)
 1. `components/features/Chatbot.tsx` POSTs the user's message to `/api/google`.
 2. `app/api/google/route.ts` embeds the message with Gemini.
-3. `utils/chat.ts` → `generateAugmentedRetrieval()` routes the query by keyword (`project` / `experience` / `license` / `general`), filters the chunks in `data.json` (which hold precomputed embeddings), ranks them by **cosine similarity**, and builds the prompt context.
+3. `utils/chat.ts` → `generateAugmentedRetrieval()` routes the query by keyword (`project` / `experience` / `license` / `general`), searches the pgvector `documents` table for that type by **cosine similarity** (`db/queries/documents.ts`), and builds the prompt context. If the query fails or takes over 8 s, the route returns 500 and the chat shows its error state.
 4. The Gemini chat model answers with a system prompt that ignores chunks scoring below 0.5, and returns `{ message }` JSON.
+
+### How the chatbot's documents stay in sync
+1. Every content write in `db/queries` calls `invalidate(tag)`, which schedules `syncDocuments()` with `after()` (all content tags except resumes).
+2. `lib/documents.ts` → `syncDocuments()` builds the chunks from the active rows (plus hard-coded education and contact), embeds only chunks whose `content_hash` changed, and upserts them. Chunks of deleted or inactive rows are removed.
+3. Edits made directly in Supabase bypass this. The "Resync chatbot" button on the admin dashboard runs the same sync.
+4. To put a new field or table into the chatbot, change `buildDocuments()` (and `getDocumentSources()` for a new table).
 
 ### How the contact form works (Home → Contact → "Message me")
 1. `components/features/ContactModal.tsx` (client) opens the shadcn `Dialog` at 94% of the viewport below lg, 1/2 on lg and 2/5 on xl+. Fields: name, email, message, plus a hidden honeypot `website`.
@@ -72,6 +78,7 @@ npm run db:migrate  # drizzle-kit: apply migrations (live DB: only with user app
 - `expertise`: `ExpertiseType` (title, description, `sort_order`, `is_active`)
 - `profile`: `ProfileType` singleton (`id` always 1; name, photo, email, bio). Read with `getProfile()`, written with `upsertProfile()`. `Me` / `Description` fall back to hard-coded values when it is null
 - `work_experiences`: `WorkExperienceType` (role, company, logo, `started_at`, `ended_at` null = Present, `is_active`; a DB check enforces ended >= started)
+- `documents`: the chatbot's chunks (type, text, `vector(3072)` embedding, `source_type` + `source_id` unique, `content_hash`). Derived data, rebuilt by `syncDocuments()`. No vector index: pgvector's indexes stop at 2000 dimensions for `vector`
 - Education and Contact are still hard-coded.
 - Images come from Supabase Storage (`.../storage/v1/object/public/assets/**`, allow-listed in `next.config.ts`). Seeded rows use root-relative paths under `public/assets/` instead. Uploads go through `app/admin/(dashboard)/upload/actions.ts`: `uploadImage` (folders projects, certifications, skills, work, profile; JPEG/PNG/WebP, 5 MB, no SVG) and `uploadPdf` (folder resumes, `%PDF-` magic bytes, 10 MB). Deleting a row does not delete its Storage file.
 - All tables have RLS on and no anon/authenticated grants (`db/migrations/manual/`). The site reads them only through Drizzle.
@@ -132,13 +139,11 @@ zachgse-portfolio/
 │   ├── client.ts                 # Browser client (createBrowserClient)
 │   └── server.ts                 # Server client (cookies)
 ├── utils/
-│   ├── chat.ts                   # RAG: keyword router, cosine similarity, context builder
+│   ├── chat.ts                   # RAG: keyword router, pgvector search, context builder
 │   ├── helper.ts                 # formatDate, formatMessage
 │   ├── site.ts                   # siteUrl (NEXT_PUBLIC_SITE_URL or https://zachgse.vercel.app), site constants, pageMetadata(), canOptimizeImage()
 │   └── types.ts                  # ProjectType, CertificationType, Chat
 ├── public/assets/{img,pdf}/      # Static images and resume PDF
-├── data.json                     # RAG knowledge base: { type, text, embeddings[] }
-├── rag-data.json                 # Raw RAG source text (draft)
 ├── notes.txt                     # Personal scratch notes
 ├── .claude/agents/               # Subagent definitions (coding-agent, database-agent, testing-agent)
 ├── next.config.ts  eslint.config.mjs  postcss.config.mjs  tsconfig.json
@@ -159,7 +164,7 @@ zachgse-portfolio/
 - **Version control:** only the orchestrator (the main Claude session) runs git write commands, and only when the user asks. Commit messages are short and imperative ("Add …", "Update …").
 - **Scope:** make the requested change and nothing else. Report problems you notice instead of fixing them silently.
 - **shadcn/ui and DaisyUI share `app/globals.css`.** shadcn's raw CSS variables are prefixed `--ui-*` (`--ui-border`, `--ui-primary`, …) because DaisyUI already uses names like `--border` (a 1px width). When `shadcn add` writes new variables to `globals.css`, or a component references `var(--<token>)`, rename it to `--ui-<token>`. shadcn's radius overrides and global base styles are left out on purpose so the public site keeps its look. Use shadcn components on the admin side; the public site stays on DaisyUI/Tailwind.
-- **Known caveat:** `utils/chat.ts` imports `data.json` (about 500 KB of embeddings). Only `app/api/google/route.ts` imports it, so it stays on the server. Never import `utils/chat.ts` from a client component.
+- **Known caveat:** `utils/chat.ts` is server-only: it queries the database. Never import `utils/chat.ts` from a client component.
 
 ## 4. Agents
 
@@ -168,7 +173,7 @@ Definitions live in `.claude/agents/`. The **main Claude session is the orchestr
 | Agent | File | Owns (may write) | Never writes |
 |---|---|---|---|
 | **orchestrator** (main session) | n/a | `CLAUDE.md`, `AGENTS.md`, `README.md`, `.claude/**`, git operations | Does not implement large features directly while agents are working |
-| **coding-agent** | `.claude/agents/coding-agent.md` | Production code: `app/`, `components/`, `utils/`, configs, `data.json`, `rag-data.json`, `.env.example` (names only) | Test files, `supabase/**`, `.env` |
+| **coding-agent** | `.claude/agents/coding-agent.md` | Production code: `app/`, `components/`, `utils/`, configs, `.env.example` (names only) | Test files, `supabase/**`, `.env` |
 | **database-agent** | `.claude/agents/database-agent.md` | Data layer: `db/**` (Drizzle schema, Zod validation, queries, migrations), `drizzle.config.ts`, `supabase/**` (client helpers, `seed.sql`), RLS and Storage policies; `utils/types.ts` only when locked to it; `.env.example` (names only) | UI (`app/`, `components/`), test files, `.env`. Never runs anything against the live Supabase project without explicit user approval |
 | **testing-agent** | `.claude/agents/testing-agent.md` | Test files (`*.test.*`, `*.spec.*`, `tests/`, `__tests__/`, `e2e/`) and test configs | Production source. It reports bugs instead of fixing them |
 
@@ -217,7 +222,6 @@ Before dispatching, the orchestrator writes a lock table, shown to the user, for
 
 **Planned tools:**
 - `query_portfolio`: run the RAG pipeline (`generateAugmentedRetrieval` + Gemini)
-- `regenerate_embeddings`: rebuild `data.json` from `rag-data.json` (extend the lock table to cover `data.json` when it exists)
 - `run_checks`: lint / tsc / build / tests for testing-agent
 
 **Tests:** Vitest unit tests live in `tests/unit/` (`npm test`). Run them from PowerShell or a `C:\` working directory: under Git Bash's `/c/...` path vitest loads twice and every suite fails. Still planned: Playwright E2E for the authenticated admin flows, and component tests.

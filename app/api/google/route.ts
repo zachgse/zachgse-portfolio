@@ -2,6 +2,8 @@ import { generateAugmentedRetrieval } from "@/utils/chat";
 import { GoogleGenAI, Type } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
 
+export const maxDuration = 60;
+
 const apiKey=process.env.GOOGLE_GEMINI_API_KEY;
 const embeddingModel=process.env.GOOGLE_EMBEDDING_MODEL;
 const llmModel=process.env.GOOGLE_LLM_MODEL;
@@ -21,7 +23,7 @@ export async function POST(request:NextRequest){
                 { error: "Google embedding doesnt work" } , { status:500 }
             )
         }
-        const rag = generateAugmentedRetrieval(message,embedding.embeddings[0].values ?? []);
+        const rag = await generateAugmentedRetrieval(message,embedding.embeddings[0].values ?? []);
         const model = ai.chats.create({
             model:llmModel!,
             config:{
