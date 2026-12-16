@@ -15,15 +15,22 @@ const ChatbotPanel = dynamic(() => import("@/components/features/ChatbotPanel"),
 const Chatbot = () => {
     const [loaded,setLoaded] = React.useState<boolean>(false);
     const [error,setError] = React.useState<boolean>(false);
+    const [canClear,setCanClear] = React.useState<boolean>(false);
+    const [session,setSession] = React.useState<number>(0);
 
     return (
         <ChatWidget
-            label="chat"
+            title="Portfolio Assistant"
+            clearDisabled={!canClear}
+            onClear={() => {
+                setSession(s=>s+1);
+                setError(false);
+            }}
             icon={<MessageCircleMore />}
             footer={error ? undefined : "AI-powered chatbot with Google Gemini"}
             onOpenChange={(open) => { if (open) setLoaded(true) }}
         >
-            {loaded && <ChatbotPanel onError={() => setError(true)}/>}
+            {loaded && <ChatbotPanel key={session} onError={() => setError(true)} onCanClearChange={setCanClear}/>}
         </ChatWidget>
     )
 }

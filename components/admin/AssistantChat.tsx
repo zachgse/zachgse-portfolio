@@ -2,11 +2,11 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { Bot, RotateCcw } from "lucide-react"
+import { Bot } from "lucide-react"
 import type { Content } from "@google/genai"
 import type { ActionResult, AssistantResult, PendingAction } from "@/lib/assistant"
 import { FormAlert } from "@/components/admin/ui"
-import { ChatBubble, ChatInput, ChatMessages, ChatTyping, ChatWidget } from "@/components/reusable/Chat"
+import { ChatBubble, ChatInput, ChatMessages, ChatSuggestions, ChatTyping, ChatWidget } from "@/components/reusable/Chat"
 
 type Item =
     | { kind: "user"; text: string }
@@ -111,24 +111,14 @@ const AssistantChat = () => {
 
     return (
         <ChatWidget
-            label="AI assistant"
+            title="Admin Assistant"
             icon={<Bot />}
             footer="AI-powered admin assistant with Google Gemini"
-            actions={
-                <button
-                    type="button"
-                    aria-label="New chat"
-                    title="New chat"
-                    className="cursor-pointer text-black disabled:cursor-not-allowed disabled:opacity-40 dark:text-white"
-                    disabled={loading || items.length === 0}
-                    onClick={reset}
-                >
-                    <RotateCcw size={16} />
-                </button>
-            }
+            clearDisabled={loading || items.length === 0}
+            onClear={reset}
         >
             <form
-                className="flex min-h-0 flex-1 flex-col gap-2"
+                className="flex min-h-0 flex-1 flex-col"
                 onSubmit={(e) => {
                     e.preventDefault()
                     void submit(input)
@@ -140,19 +130,7 @@ const AssistantChat = () => {
                     </ChatBubble>
 
                     {items.length === 0 && !loading && (
-                        <div className="flex flex-wrap gap-2">
-                            {EXAMPLES.map((example) => (
-                                <button
-                                    key={example}
-                                    type="button"
-                                    className="cursor-pointer rounded-lg border border-gray-300 px-2 py-1 text-xs hover:bg-gray-100 disabled:opacity-60 dark:hover:bg-[#313131]"
-                                    disabled={locked}
-                                    onClick={() => void submit(example)}
-                                >
-                                    {example}
-                                </button>
-                            ))}
-                        </div>
+                        <ChatSuggestions items={EXAMPLES} disabled={locked} onSelect={(example) => void submit(example)} />
                     )}
 
                     {items.map((item, i) => {
@@ -212,7 +190,11 @@ const AssistantChat = () => {
                     {loading && <ChatTyping />}
                 </ChatMessages>
 
-                <FormAlert message={error} />
+                {error && (
+                    <div className="px-3 pb-2">
+                        <FormAlert message={error} />
+                    </div>
+                )}
 
                 <ChatInput
                     aria-label="Message"
