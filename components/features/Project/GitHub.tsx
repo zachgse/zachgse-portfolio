@@ -129,7 +129,7 @@ const GitHub = async() => {
                     <a href={socialLinks.github} target="_blank" rel="noopener noreferrer" className="underline">View it on GitHub</a>.
                 </p>
             ) : (
-                <>
+                <div className="w-fit max-w-full mx-auto flex flex-col gap-3">
                     {/* Drawn at a fixed, readable size and scrolled sideways when the column is narrower.
                         dir="rtl" makes the scroll start at the right end, i.e. on the most recent weeks. */}
                     <div dir="rtl" className="w-full overflow-x-auto pb-2">
@@ -174,7 +174,7 @@ const GitHub = async() => {
                             More
                         </div>
                     </div>
-                </>
+                </div>
             )}
         </div>
     );

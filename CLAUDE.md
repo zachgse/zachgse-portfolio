@@ -30,7 +30,7 @@ npm run db:migrate  # drizzle-kit: apply migrations (live DB: only with user app
 ```
 
 ### Environment (`.env`; see `.env.example`)
-`GOOGLE_GEMINI_API_KEY`, `GOOGLE_EMBEDDING_MODEL`, `GOOGLE_LLM_MODEL` (server-only), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`, optional `NEXT_PUBLIC_SITE_URL` (overrides the production URL used for canonicals and the sitemap), and the server-only `DATABASE_URL` (Postgres connection for Drizzle), `ADMIN_EMAIL` and `ADMIN_API_TOKEN` (admin/API/MCP auth), and `VERCEL_ANALYTICS_TOKEN`, `VERCEL_PROJECT_ID`, optional `VERCEL_TEAM_ID` (server-only; admin analytics), and `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` (server-only; contact form notifications), and `GITHUB_TOKEN` (server-only; About page GitHub contribution timeline via the GraphQL API, no scopes needed; without it the card shows a fallback link).
+`GOOGLE_GEMINI_API_KEY`, `GOOGLE_EMBEDDING_MODEL`, `GOOGLE_LLM_MODEL` (server-only), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`, optional `NEXT_PUBLIC_SITE_URL` (overrides the production URL used for canonicals and the sitemap), and the server-only `DATABASE_URL` (Postgres connection for Drizzle), `ADMIN_EMAIL` and `ADMIN_API_TOKEN` (admin/API/MCP auth), and `VERCEL_ANALYTICS_TOKEN`, `VERCEL_PROJECT_ID`, optional `VERCEL_TEAM_ID` (server-only; admin analytics), and `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` (server-only; contact form notifications), and `GITHUB_TOKEN` (server-only; Projects page GitHub contribution timeline via the GraphQL API, no scopes needed; without it the card shows a fallback link).
 
 ### How the chatbot works (RAG)
 1. `components/features/Chatbot.tsx` POSTs the user's message to `/api/google`.
@@ -121,10 +121,10 @@ zachgse-portfolio/
 │   ├── ui/                       # shadcn/ui components (button, dropdown-menu, dialog, alert-dialog, chart, table, input); add more with `npx shadcn@latest add <name>`
 │   ├── admin/                    # Admin UI: AdminShell (admin links, email + logout footer), DashboardStats (dashboard stat tiles), AnalyticsPanel (server) + AnalyticsView (client) (Vercel analytics section), AssistantChat (floating assistant), ProjectForm, CertificationForm, ResumeForm, SkillForm, ExpertiseForm, WorkForm, AboutForm, ImageUploader, PdfUploader; DataTable (TanStack Table v8, shadcn pattern) + ProjectsTable/CertificationsTable/ResumeTable/SkillsTable/ExpertiseTable/WorkTable + RowActions dropdown (edit, toggle, delete with confirm, extra actions); actionErrors (server-only error mapping); FormModal (reusable create/edit dialog)
 │   ├── features/                 # Section-specific components
-│   │   ├── About/                # Certificate, Description (server) + DescriptionView (client), Education, Me, Work (DB-backed: profile, work_experiences), GitHub (contribution calendar from the GitHub GraphQL API)
+│   │   ├── About/                # Certificate, Description (server) + DescriptionView (client), Education, Me, Work (DB-backed: profile, work_experiences)
 │   │   ├── Achievement/          # AchievementContent
 │   │   ├── Home/                 # Banner, CareerStats (server) + CareerStatsView (client), Expertise (server) + ExpertiseView (client), Skills (DB-backed: skills, expertise)
-│   │   ├── Project/              # ProjectContent, ProjectSingleContent, ProjectGallery (client; screenshot filmstrip at natural proportions) + ProjectLightbox (full-size native dialog)
+│   │   ├── Project/              # ProjectContent, ProjectList (client; paginated grid) + ProjectCard, ProjectSingleContent, ProjectGallery (client; screenshot filmstrip at natural proportions) + ProjectLightbox (full-size native dialog), GitHub (contribution calendar from the GitHub GraphQL API; right column on xl, below the projects otherwise)
 │   │   ├── Chatbot.tsx (launcher; lazy-loads ChatbotPanel.tsx on first open)  Contact.tsx  SiteShell.tsx
 │   ├── reusable/                 # Button, Card, Error, Icon; Chat (shared chat UI for Chatbot + admin assistant: ChatWidget, ChatMessages, ChatBubble, ChatTyping, ChatInput); AppShell + Sidebar + Navbar (shared site/admin layout, driven by a NavItem[] list)
 │   └── skeleton/                 # Suspense fallbacks (About, Achievement, Career, ProjectAll, ProjectSingle, SectionSkeleton)
