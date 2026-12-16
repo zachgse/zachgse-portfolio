@@ -1,7 +1,7 @@
 "use client"
 import { formatMessage } from "@/utils/helper";
 import { Chat } from "@/utils/types";
-import { ChatBubble, ChatInput, ChatMessages, ChatSuggestions, ChatTyping } from "@/components/reusable/Chat";
+import { ChatBubble, ChatInput, ChatIntro, ChatMessages, ChatSuggestions, ChatTyping } from "@/components/reusable/Chat";
 import React from "react";
 import { SubmitHandler, useForm, useWatch } from "react-hook-form";
 
@@ -23,9 +23,7 @@ type ChatbotPanelProps = {
 }
 
 const ChatbotPanel = ({ onError, onCanClearChange }: ChatbotPanelProps) => {
-    const [history,setHistory] = React.useState<Chat[]>([
-        {role:"model",message:"Hello this is Zach Estrella. Ask your inquiries here regarding my portfolio."}
-    ]);
+    const [history,setHistory] = React.useState<Chat[]>([]);
     const {
         reset,
         handleSubmit,
@@ -37,7 +35,7 @@ const ChatbotPanel = ({ onError, onCanClearChange }: ChatbotPanelProps) => {
     const [loading,setLoading] = React.useState<boolean>(false);
     const [error,setError] = React.useState<boolean>(false);
 
-    const canClear = !loading && (history.length > 1 || error);
+    const canClear = !loading && (history.length > 0 || error);
     React.useEffect(() => {
         onCanClearChange(canClear);
     }, [canClear, onCanClearChange]);
@@ -75,7 +73,7 @@ const ChatbotPanel = ({ onError, onCanClearChange }: ChatbotPanelProps) => {
 
     if (error) {
         return (
-            <div className="flex-1 flex flex-col justify-center items-center text-gray-500 text-sm">
+            <div className="flex-1 flex flex-col justify-center items-center py-16 text-gray-500 text-sm">
                 Something went wrong ...
             </div>
         )
@@ -84,10 +82,11 @@ const ChatbotPanel = ({ onError, onCanClearChange }: ChatbotPanelProps) => {
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
             <ChatMessages>
+                <ChatIntro>Ask about anything on my portfolio.</ChatIntro>
                 {history.map((chat, index) => (
                     <ChatBubble key={index} role={chat.role}>{chat.message}</ChatBubble>
                 ))}
-                {history.length === 1 && (
+                {history.length === 0 && (
                     <ChatSuggestions items={SUGGESTIONS} onSelect={(message) => void onSubmit({message})} />
                 )}
                 {loading && <ChatTyping />}

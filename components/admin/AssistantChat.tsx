@@ -6,7 +6,7 @@ import { Bot } from "lucide-react"
 import type { Content } from "@google/genai"
 import type { ActionResult, AssistantResult, PendingAction } from "@/lib/assistant"
 import { FormAlert } from "@/components/admin/ui"
-import { ChatBubble, ChatInput, ChatMessages, ChatSuggestions, ChatTyping, ChatWidget } from "@/components/reusable/Chat"
+import { ChatBubble, ChatInput, ChatIntro, ChatMessages, ChatSuggestions, ChatTyping, ChatWidget } from "@/components/reusable/Chat"
 
 type Item =
     | { kind: "user"; text: string }
@@ -111,9 +111,9 @@ const AssistantChat = () => {
 
     return (
         <ChatWidget
-            title="Admin Assistant"
-            icon={<Bot />}
-            footer="AI-powered admin assistant with Google Gemini"
+            title="Ask Assistant"
+            icon={<Bot size={18} aria-hidden />}
+            footer="Powered by Google Gemini. AI can make mistakes."
             clearDisabled={loading || items.length === 0}
             onClear={reset}
         >
@@ -125,9 +125,9 @@ const AssistantChat = () => {
                 }}
             >
                 <ChatMessages>
-                    <ChatBubble role="model">
+                    <ChatIntro>
                         Ask me to look up or change your projects and certifications. Changes need your confirmation first.
-                    </ChatBubble>
+                    </ChatIntro>
 
                     {items.length === 0 && !loading && (
                         <ChatSuggestions items={EXAMPLES} disabled={locked} onSelect={(example) => void submit(example)} />

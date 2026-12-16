@@ -1,7 +1,7 @@
 "use client"
 
 import clsx from "clsx"
-import { Eraser, Send, X } from "lucide-react"
+import { ArrowUp, ChevronDown, Eraser } from "lucide-react"
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react"
 import { Comment } from "react-loader-spinner"
 
@@ -27,6 +27,16 @@ export const ChatWidget = ({ title, icon, footer, onClear, clearDisabled, onOpen
     const [isOpen, setIsOpen] = useState(false)
     const panelId = useId()
     const rootRef = useRef<HTMLDivElement>(null)
+    const triggerRef = useRef<HTMLButtonElement>(null)
+    const closeRef = useRef<HTMLButtonElement>(null)
+    const wasOpen = useRef(false)
+
+    // The trigger and the panel replace each other, so focus has to move with them.
+    useEffect(() => {
+        if (isOpen) closeRef.current?.focus()
+        else if (wasOpen.current && (document.activeElement === document.body || rootRef.current?.contains(document.activeElement))) triggerRef.current?.focus()
+        wasOpen.current = isOpen
+    }, [isOpen])
 
     // Close on Escape or on a press outside the button and panel.
     // pointerdown (not click) so a button that removes itself on click still counts as inside.
@@ -49,17 +59,22 @@ export const ChatWidget = ({ title, icon, footer, onClear, clearDisabled, onOpen
     return (
         <div ref={rootRef} className="fixed lg:bottom-8 bottom-24 right-4 z-50">
             <button
+                ref={triggerRef}
                 type="button"
-                aria-label={isOpen ? `Close ${title}` : `Open ${title}`}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => {
-                    setIsOpen(!isOpen)
-                    onOpenChange?.(!isOpen)
+                    setIsOpen(true)
+                    onOpenChange?.(true)
                 }}
-                className="bg-info text-white rounded-full h-14 w-14 flex items-center justify-center cursor-pointer shadow-lg transition hover:brightness-110"
+                className={clsx(
+                    isOpen ? "hidden" : "flex",
+                    "h-10 cursor-pointer items-center gap-2 rounded-xl bg-info px-4 text-sm font-medium text-white shadow-lg transition hover:brightness-110",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info"
+                )}
             >
-                {isOpen ? <X /> : icon}
+                {icon}
+                {title}
             </button>
             <div
                 id={panelId}
@@ -67,32 +82,40 @@ export const ChatWidget = ({ title, icon, footer, onClear, clearDisabled, onOpen
                 aria-label={title}
                 className={clsx(
                     isOpen ? "flex" : "hidden",
-                    "absolute bottom-16 right-0 flex-col overflow-hidden rounded-xl border border-info/30 bg-white shadow-xl dark:bg-[#212121]",
-                    "w-[min(342px,calc(100vw-2rem))] md:w-96 h-[min(450px,calc(100dvh-11rem))] md:h-[min(520px,calc(100dvh-11rem))] text-black dark:text-white cursor-default"
+                    "absolute bottom-0 right-0 flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white text-black shadow-xl cursor-default",
+                    "dark:border-white/15 dark:bg-[#1c1c1c] dark:text-white",
+                    "w-[min(342px,calc(100vw-2rem))] md:w-96 max-h-[min(450px,calc(100dvh-8rem))] md:max-h-[min(520px,calc(100dvh-8rem))]"
                 )}
             >
-                <div className="flex items-center gap-1 bg-info py-2 pl-4 pr-2 text-white">
-                    <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</h2>
+                <div className="flex items-center gap-1 border-b border-neutral-200 py-1 pl-4 pr-1.5 dark:border-white/15">
+                    <span aria-hidden className="shrink-0 text-info">{icon}</span>
+                    <h2 className="min-w-0 flex-1 truncate pl-1.5 text-sm font-medium">{title}</h2>
                     <button
                         type="button"
+                        aria-label="Clear chat"
+                        title="Clear chat"
                         disabled={clearDisabled}
                         onClick={onClear}
-                        className="flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-2 text-xs font-medium transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
+                        className="cursor-pointer rounded-md p-2.5 text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-white"
                     >
-                        <Eraser size={14} aria-hidden />
-                        Clear chat
+                        <Eraser size={16} aria-hidden />
                     </button>
                     <button
+                        ref={closeRef}
                         type="button"
                         aria-label={`Close ${title}`}
                         onClick={() => setIsOpen(false)}
-                        className="cursor-pointer rounded-md p-2 transition hover:bg-white/15"
+                        className="cursor-pointer rounded-md p-2 transition hover:bg-neutral-100 dark:hover:bg-white/10"
                     >
-                        <X size={18} />
+                        <ChevronDown size={20} aria-hidden />
                     </button>
                 </div>
-                <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-                {footer && <p className="pb-1.5 text-center text-[10px] text-gray-500">{footer}</p>}
+                <div className="flex min-h-0 flex-auto flex-col">{children}</div>
+                {footer && (
+                    <p className="border-t border-neutral-200 px-3 py-2 text-center text-[11px] text-neutral-500 dark:border-white/15 dark:text-neutral-400">
+                        {footer}
+                    </p>
+                )}
             </div>
         </div>
     )
@@ -118,18 +141,24 @@ export const ChatMessages = ({ children }: { children: ReactNode }) => {
     }, [])
 
     return (
-        <div ref={ref} aria-live="polite" className="flex-1 min-h-0 flex flex-col gap-3 overflow-y-auto p-3">
+        <div ref={ref} aria-live="polite" className="flex-auto min-h-0 flex flex-col gap-3 overflow-y-auto p-3">
             {children}
         </div>
     )
 }
 
+export const ChatIntro = ({ children }: { children: ReactNode }) => (
+    <p className="text-xs text-neutral-500 dark:text-neutral-400">{children}</p>
+)
+
 export const ChatBubble = ({ role, children }: { role: "user" | "model"; children: ReactNode }) => (
     <div className={clsx("flex w-full", role === "model" ? "justify-start" : "justify-end")}>
         <div
             className={clsx(
-                "max-w-[85%] whitespace-pre-wrap break-words border rounded-lg text-[13px] px-3 py-2",
-                role === "model" ? "border-info/30 bg-info/5 text-left dark:bg-info/10" : "border-info bg-info text-white"
+                "max-w-[85%] whitespace-pre-wrap break-words rounded-xl text-[13px] px-3 py-2",
+                role === "model"
+                    ? "bg-neutral-100 text-left dark:bg-[#2a2a2a]"
+                    : "bg-info text-white"
             )}
         >
             {children}
@@ -153,7 +182,7 @@ export const ChatSuggestions = ({
                 type="button"
                 disabled={disabled}
                 onClick={() => onSelect(item)}
-                className="cursor-pointer rounded-full border border-info/40 px-3 py-1 text-left text-xs transition hover:bg-info/10 disabled:cursor-not-allowed disabled:opacity-50"
+                className="cursor-pointer rounded-lg bg-info/10 px-2.5 py-1.5 text-left text-[13px] font-medium transition hover:bg-info/20 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-info/15 dark:hover:bg-info/25"
             >
                 {item}
             </button>
@@ -182,7 +211,15 @@ type ChatInputProps = ComponentProps<"textarea"> & {
 
 /** Message box with a send button. Must sit inside a <form>: Enter (without Shift) and the button submit it. */
 export const ChatInput = ({ invalid, sendDisabled, className, onKeyDown, ...props }: ChatInputProps) => (
-    <div className="mt-auto flex items-end gap-2 border-t border-info/20 p-3">
+    <div className="border-t border-neutral-200 p-3 dark:border-white/15">
+        <div
+            className={clsx(
+                "flex items-end gap-2 rounded-3xl border bg-neutral-50 p-1 pl-4 transition dark:bg-[#242424]",
+                invalid
+                    ? "border-red-500"
+                    : "border-neutral-200 focus-within:border-info dark:border-white/5 dark:focus-within:border-info"
+            )}
+        >
         <textarea
             rows={1}
             {...props}
@@ -195,10 +232,7 @@ export const ChatInput = ({ invalid, sendDisabled, className, onKeyDown, ...prop
                 }
             }}
             className={clsx(
-                "block min-h-10 max-h-24 min-w-0 flex-1 resize-none field-sizing-content rounded-lg border bg-transparent px-3 py-2.5 text-[13px] overflow-y-auto outline-none focus:ring-1 disabled:opacity-60",
-                invalid
-                    ? "border-red-500 focus:ring-red-500"
-                    : "border-info/40 focus:border-info focus:ring-info",
+                "block min-h-9 max-h-24 min-w-0 flex-1 resize-none field-sizing-content bg-transparent py-2 text-[13px] overflow-y-auto outline-none placeholder:text-neutral-500 disabled:opacity-60",
                 className
             )}
         />
@@ -206,9 +240,10 @@ export const ChatInput = ({ invalid, sendDisabled, className, onKeyDown, ...prop
             type="submit"
             aria-label="Send message"
             disabled={sendDisabled}
-            className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-info text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-info text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
         >
-            <Send size={16} />
+            <ArrowUp size={18} aria-hidden />
         </button>
+        </div>
     </div>
 )

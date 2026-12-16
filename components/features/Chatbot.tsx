@@ -1,6 +1,6 @@
 "use client"
 import { ChatWidget } from "@/components/reusable/Chat";
-import { MessageCircleMore } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import dynamic from "next/dynamic";
 import React from "react";
 
@@ -8,7 +8,7 @@ import React from "react";
 const ChatbotPanel = dynamic(() => import("@/components/features/ChatbotPanel"), {
     ssr: false,
     loading: () => (
-        <div className="flex-1 flex flex-col justify-center items-center text-gray-500 text-sm">Loading ...</div>
+        <div className="flex-1 flex flex-col justify-center items-center py-16 text-gray-500 text-sm">Loading ...</div>
     ),
 });
 
@@ -20,14 +20,14 @@ const Chatbot = () => {
 
     return (
         <ChatWidget
-            title="Portfolio Assistant"
+            title="Ask Zach"
             clearDisabled={!canClear}
             onClear={() => {
                 setSession(s=>s+1);
                 setError(false);
             }}
-            icon={<MessageCircleMore />}
-            footer={error ? undefined : "AI-powered chatbot with Google Gemini"}
+            icon={<MessageCircle size={18} aria-hidden />}
+            footer={error ? undefined : "Powered by Google Gemini. AI can make mistakes."}
             onOpenChange={(open) => { if (open) setLoaded(true) }}
         >
             {loaded && <ChatbotPanel key={session} onError={() => setError(true)} onCanClearChange={setCanClear}/>}
