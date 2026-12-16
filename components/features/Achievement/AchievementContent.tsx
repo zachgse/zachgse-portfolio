@@ -1,10 +1,6 @@
 import clsx from "clsx";
-import Image from "next/image";
-import Link from "next/link";
-import { canOptimizeImage } from "@/utils/site";
-import Button from "@/components/reusable/Button";
-import { formatDate } from "@/utils/helper";
-import { Award, Calendar, ExternalLink } from "lucide-react";
+import { Award } from "lucide-react";
+import AchievementCard from "./AchievementCard";
 import Pagination from "@/components/reusable/Pagination";
 import Error from "@/components/reusable/Error";
 import { countCertifications, listCertifications } from "@/db/queries";
@@ -54,40 +50,12 @@ const AchievementContent = async({ page: rawPage }: { page?: string | string[] }
                 <h1 className="font-bold text-2xl">Licenses & Certifications</h1>
             </div>
             
-            {/* 2 columns below lg, 4 at lg+, always 2 rows that share the card's fixed height.
-                Each row is 4 tracks (image | title | issuer | date) and every card spans them
-                as a subgrid, so titles, issuers and dates line up across a row whatever their
-                length; the image track takes whatever height the text leaves. */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 lg:gap-x-8 gap-y-1 grid-rows-[repeat(2,minmax(0,1fr)_auto_auto_auto)] flex-1 min-h-0">
+            <div className="grid grid-cols-2 lg:grid-cols-4 grid-rows-[repeat(2,minmax(0,1fr))] gap-3 lg:gap-4 flex-1 min-h-0">
                 {achievements.map(({ achievement, inSm, inLg }) => (
-                    <div key={achievement.id} className={clsx(
-                        "row-span-4 grid-rows-subgrid text-center group min-h-0",
-                        inSm ? "grid" : "hidden",
-                        inLg ? "lg:grid" : "lg:hidden",
-                    )}>
-                        <div className="border border-gray-300 dark:border-[#212121] relative overflow-hidden rounded-lg min-h-0 mb-1">
-                            <Image src={achievement.image} alt={`${achievement.title} certificate preview`} fill sizes="(min-width: 1024px) 20vw, 45vw" className="object-cover rounded-lg" unoptimized={!canOptimizeImage(achievement.image)}/>
-
-                            <div className="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                            <div className="absolute bottom-2 inset-x-0 flex items-center justify-center text-white px-3 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                <Link href={achievement.url} target="_blank" rel="noopener noreferrer">
-                                    <Button type="tertiary" className="w-fit">
-                                        <ExternalLink size={12}/>
-                                        Show Credential
-                                    </Button>
-                                </Link>
-                            </div>
-                        </div>
-                        <p className="font-bold text-black dark:text-white">{achievement.title}</p>
-                        <p className="text-black dark:text-white">{achievement.issuer}</p>
-
-                        {/* pb-3 spaces the two rows apart (the grid's own row gap is the small
-                            gap between a card's tracks). */}
-                        <div className="flex items-start justify-center gap-1 text-gray-400 dark:text-white text-sm pb-3">
-                            <Calendar size={12}/>
-                            {formatDate(achievement.achieved_at)}
-                        </div>
-                    </div>
+                    <AchievementCard key={achievement.id} achievement={achievement} className={clsx(
+                        inSm ? "flex" : "hidden",
+                        inLg ? "lg:flex" : "lg:hidden",
+                    )}/>
                 ))}
             </div>
 
